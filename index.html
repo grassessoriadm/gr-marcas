@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>GR Serviços Extrajudiciais &amp; Registro de Marcas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <style>
@@ -439,6 +440,117 @@
     .main { padding: 0; max-width: 100%; }
     .card, .report-box { box-shadow: none; border: 1px solid #ddd; }
   }
+  /* ====== Refinamento premium (UI) ====== */
+  :root {
+    --bordo: #7a1a2c; --bordo-escuro: #4f0f1c; --bordo-claro: #9c293f;
+    --ouro: #b8925a; --ouro-claro: #e9dcc6; --fundo: #f7f3ee; --borda: #ebe1dc;
+    --sombra: 0 1px 2px rgba(79,15,28,.04), 0 12px 32px -12px rgba(79,15,28,.14);
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  }
+  body { font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  .sidebar { background: linear-gradient(180deg, #fffdfb 0%, #f8f1ec 100%); border-right: 1px solid var(--borda); box-shadow: 6px 0 30px -20px rgba(79,15,28,.3); }
+  .logo-area { border-bottom: 1px solid var(--ouro-claro); padding: 8px 0 18px; }
+  .logo-png { max-width: 190px; max-height: 120px; }
+  .nav button { font-weight: 500; padding: 11px 14px; color: var(--texto); }
+  .nav button.active { background: linear-gradient(135deg, var(--bordo) 0%, var(--bordo-escuro) 100%); box-shadow: 0 8px 18px -8px rgba(79,15,28,.6); }
+  .sidebar-footer { border-top: 1px solid var(--ouro-claro); }
+  .topbar { border-bottom: 1px solid var(--ouro-claro); padding-bottom: 18px; margin-bottom: 26px; }
+  .topbar h2 { font-family: var(--serif); font-weight: 700; font-size: 34px; letter-spacing: -.2px; }
+  .card { border: 1px solid var(--borda); border-top: 0; border-radius: 18px; padding: 22px 24px; position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--bordo), var(--ouro)); }
+  .card h3 { font-family: var(--serif); font-size: 21px; font-weight: 700; }
+  .kpi-label { text-transform: uppercase; letter-spacing: .8px; font-size: 10.5px; }
+  .kpi-value { font-family: var(--serif); font-size: 42px; font-weight: 700; line-height: 1; margin: 10px 0 6px; }
+  .btn { border-radius: 999px; font-weight: 600; padding: 9px 18px; }
+  .btn-primary { background: linear-gradient(135deg, var(--bordo) 0%, var(--bordo-escuro) 100%); box-shadow: 0 8px 18px -10px rgba(79,15,28,.7); }
+  .btn-bordo-soft { background: #fff; border-color: var(--ouro); color: var(--bordo-escuro); }
+  input, select, textarea { border-radius: 11px; padding: 10px 12px; background: #fffdfb; }
+  label { font-weight: 600; }
+  th { background: #f6eee9; font-weight: 600; }
+  tbody tr:hover td { background: #fcf8f5; }
+  .report-box { background: transparent; border: 0; padding: 0; }
+
+  /* ====== PARECER PREMIUM (Visual Law) ====== */
+  .rp { --c: var(--bordo); max-width: 820px; margin: 0 auto; background: #fff; color: #2a1d20; font-size: 12.5px; line-height: 1.55; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(79,15,28,.35); position: relative; overflow: hidden; }
+  .rp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rp-watermark { position: absolute; right: -60px; top: 330px; width: 420px; opacity: .045; pointer-events: none; }
+  .rp-cover { background: radial-gradient(120% 140% at 100% 0%, #9c293f 0%, #7a1a2c 40%, #3f0b16 100%); color: #fff; padding: 34px 44px 30px; position: relative; }
+  .rp-cover::after { content: ""; position: absolute; left: 44px; right: 44px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--ouro), transparent); }
+  .rp-cover-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .rp-cover-logo { height: 78px; width: auto; }
+  .rp-doc-meta { text-align: right; font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ouro-claro); line-height: 1.8; }
+  .rp-kicker { margin-top: 30px; font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase; color: var(--ouro-claro); }
+  .rp-title { font-family: var(--serif); font-size: 40px; font-weight: 600; line-height: 1.05; margin: 6px 0 0; }
+  .rp-title em { font-style: italic; color: #f3e4cc; }
+  .rp-brandrow { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+  .rp-brandlogo { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; padding: 6px; }
+  .rp-brandname { font-family: var(--serif); font-size: 26px; font-weight: 700; }
+  .rp-brandsub { font-size: 11px; color: var(--ouro-claro); }
+  .rp-body { padding: 30px 44px 10px; position: relative; }
+  .rp-summary { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-bottom: 26px; }
+  .rp-tile { border: 1px solid #efe5df; border-radius: 14px; padding: 14px 16px; background: #fffcfa; }
+  .rp-tile-l { font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase; color: #8a7176; font-weight: 600; }
+  .rp-tile-v { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--c); line-height: 1.15; margin-top: 4px; }
+  .rp-tile-s { font-size: 10.5px; color: #8a7176; margin-top: 2px; }
+  .rp-meter { display: flex; gap: 4px; margin: 10px 0 6px; }
+  .rp-meter span { flex: 1; height: 8px; border-radius: 99px; background: #efe5df; }
+  .rp-meter.lv-ok span:nth-child(1) { background: #1b6b43; }
+  .rp-meter.lv-warn span:nth-child(-n+2) { background: #c98a1a; }
+  .rp-meter.lv-bad span { background: #a3262b; }
+  .rp-verdict { font-weight: 700; font-size: 13px; }
+  .lv-ok-t { color: #1b6b43; } .lv-warn-t { color: #9a6200; } .lv-bad-t { color: #a3262b; }
+  .rp-sec { margin-bottom: 24px; break-inside: avoid; page-break-inside: avoid; }
+  .rp-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .rp-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-family: var(--serif); font-weight: 700; font-size: 16px; flex: none; }
+  .rp-h h4 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 700; color: var(--c); }
+  .rp-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--ouro-claro), transparent); }
+  .rp-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .rp-dl div { padding: 8px 0; border-bottom: 1px dashed #eadfd9; }
+  .rp-dl dt { font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.2px; color: #8a7176; font-weight: 600; }
+  .rp-dl dd { margin: 2px 0 0; font-weight: 500; }
+  .rp-full { grid-column: 1 / -1; }
+  .rp-callout { border-left: 3px solid var(--ouro); background: #fbf6f1; border-radius: 0 12px 12px 0; padding: 12px 16px; margin-top: 10px; }
+  .rp-callout b { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--c); margin-bottom: 3px; }
+  .rp-callout.opinion { border-left-color: var(--c); background: #f8eef0; }
+  .rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .rp-chip { border: 1px solid #e4d6cf; border-radius: 99px; padding: 2px 10px; font-size: 11px; background: #fff; }
+  .rp-steps { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; margin: 6px 0 4px; }
+  .rp-steps::before { content: ""; position: absolute; top: 14px; left: 10%; right: 10%; height: 2px; background: #efe5df; }
+  .rp-step { text-align: center; position: relative; padding: 0 4px; }
+  .rp-dot { width: 30px; height: 30px; margin: 0 auto 8px; border-radius: 50%; background: #fff; border: 2px solid #e4d6cf; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #b9a5a9; position: relative; }
+  .rp-step.done .rp-dot { background: var(--c); border-color: var(--c); color: #fff; }
+  .rp-step.now .rp-dot { background: var(--ouro); border-color: var(--ouro); color: #fff; box-shadow: 0 0 0 5px rgba(184,146,90,.2); }
+  .rp-step-t { font-size: 10.5px; font-weight: 600; line-height: 1.3; }
+  .rp-step-s { font-size: 9.5px; color: #8a7176; }
+  .rp-invest { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .rp-invest td { padding: 10px 0; border-bottom: 1px solid #f0e7e2; background: none !important; }
+  .rp-invest td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .rp-total { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--bordo), #3f0b16); color: #fff; border-radius: 14px; padding: 14px 20px; }
+  .rp-total span { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ouro-claro); }
+  .rp-total strong { font-family: var(--serif); font-size: 28px; }
+  .rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .rp-note { border: 1px solid #efe5df; border-radius: 12px; padding: 12px 14px; }
+  .rp-note b { font-size: 9.5px; letter-spacing: 1.3px; text-transform: uppercase; color: #8a7176; display: block; margin-bottom: 3px; }
+  .rp-sign { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; margin: 34px 0 8px; }
+  .rp-sign-line { flex: 1; border-top: 1px solid #2a1d20; padding-top: 6px; font-size: 11px; text-align: center; }
+  .rp-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 44px; background: #faf5f1; border-top: 1px solid var(--ouro-claro); font-size: 10px; color: #8a7176; }
+  .rp-foot img { height: 34px; }
+  .rp-disclaimer { font-size: 9.5px; color: #9a8489; margin-top: 14px; font-style: italic; }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    html, body { background: #fff !important; }
+    body.printing-report .sidebar, body.printing-report .topbar, body.printing-report .view > *:not(#reportCard), body.printing-report .no-print { display: none !important; }
+    body.printing-report .card { border: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible; }
+    body.printing-report .card::before { display: none; }
+    .rp { box-shadow: none; max-width: none; border-radius: 0; font-size: 12px; }
+    .rp-cover { padding: 14mm 16mm 10mm; }
+    .rp-body { padding: 10mm 16mm 2mm; }
+    .rp-foot { padding: 5mm 16mm; }
+    .rp-watermark { position: fixed; top: 110mm; right: -20mm; }
+  }
+  @media (max-width: 700px) { .rp-summary, .rp-dl, .rp-two { grid-template-columns: 1fr; } .rp-cover, .rp-body { padding-left: 22px; padding-right: 22px; } .rp-steps { grid-template-columns: repeat(5, minmax(0,1fr)); } }
+
 </style>
 </head>
 <body>
@@ -499,7 +611,8 @@
       <div class="actions no-print">
         <select id="activeClientSelect" title="Cliente selecionado" style="min-width:230px;"></select>
         <button type="button" class="btn btn-primary" id="btnQuickNew">+ Nova viabilidade</button>
-        <button type="button" class="btn btn-bordo-soft" id="btnPrintReport">Imprimir / PDF</button>
+        <button type="button" class="btn btn-bordo-soft" id="btnGenerateFakeClient">Cliente fictício</button>
+        <button type="button" class="btn btn-bordo-soft" id="btnPrintReport">Gerar PDF</button>
       </div>
     </div>
 
@@ -589,7 +702,7 @@
           <h3 style="margin:0;">Parecer de viabilidade e proposta comercial</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" id="btnCopyReport">Copiar texto do parecer</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnPrintReport2">Imprimir / Salvar PDF</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnPrintReport2">Gerar PDF premium</button>
           </div>
         </div>
         <div class="report-box" id="reportContainer"></div>
@@ -836,11 +949,54 @@ const CHECKLIST_TEMPLATE = [
 ];
 
 const STORAGE_SELECTED = "gr_marcas_selected_v1";
+const STORAGE_CLIENTS = "gr_marcas_clients_local_v2";
 
 let state = {
   clients: [],
   selectedId: localStorage.getItem(STORAGE_SELECTED) || null
 };
+
+function getLocalClients() {
+  try {
+    const raw = localStorage.getItem(STORAGE_CLIENTS);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(normalizeLocalClient) : [];
+  } catch (err) {
+    console.error("Erro ao ler clientes locais:", err);
+    return [];
+  }
+}
+
+function normalizeLocalClient(client) {
+  const merged = {
+    id: client.id || ("cl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
+    createdAt: client.createdAt || new Date().toISOString(),
+    updatedAt: client.updatedAt || new Date().toISOString(),
+    ...client
+  };
+  const checklist = defaultChecklistMap();
+  Object.keys(checklist).forEach(k => {
+    if (merged.checklist && merged.checklist[k]) {
+      checklist[k] = {
+        done: Boolean(merged.checklist[k].done),
+        note: merged.checklist[k].note || ""
+      };
+    }
+  });
+  merged.checklist = checklist;
+  return merged;
+}
+
+function saveLocalClients() {
+  try {
+    localStorage.setItem(STORAGE_CLIENTS, JSON.stringify(state.clients));
+    return true;
+  } catch (err) {
+    console.error("Erro ao salvar clientes localmente:", err);
+    showToast("Não foi possível salvar neste navegador.");
+    return false;
+  }
+}
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -945,7 +1101,18 @@ async function refreshLogoUrlIfNeeded(client) {
 
 async function loadClients() {
   const clientSb = getSupabaseClient();
-  if (!clientSb) return;
+
+  // Supabase é opcional. Se o supabase-config.js não estiver configurado,
+  // a aplicação continua funcionando com armazenamento local do navegador.
+  if (!clientSb) {
+    state.clients = getLocalClients();
+    if (!state.clients.some(c => c.id === state.selectedId)) {
+      state.selectedId = state.clients[0]?.id || null;
+    }
+    if (state.selectedId) localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+    else localStorage.removeItem(STORAGE_SELECTED);
+    return;
+  }
 
   try {
     const { data, error } = await clientSb
@@ -954,70 +1121,84 @@ async function loadClients() {
       .order("updated_at", { ascending: false });
 
     if (error) {
-      console.error("Erro ao carregar clientes:", error);
-      return;
+      console.error("Erro ao carregar clientes no Supabase:", error);
+      state.clients = getLocalClients();
+    } else {
+      state.clients = (data || []).map(normalizeClientRow);
+      await Promise.all(
+        state.clients
+          .filter(c => c.logoPath)
+          .map(c => refreshLogoUrlIfNeeded(c))
+      );
     }
-
-    state.clients = (data || []).map(normalizeClientRow);
-
-    await Promise.all(
-      state.clients
-        .filter(c => c.logoPath)
-        .map(c => refreshLogoUrlIfNeeded(c))
-    );
 
     if (!state.clients.some(c => c.id === state.selectedId)) {
       state.selectedId = state.clients[0]?.id || null;
     }
-    if (state.selectedId) {
-      localStorage.setItem(STORAGE_SELECTED, state.selectedId);
-    } else {
-      localStorage.removeItem(STORAGE_SELECTED);
-    }
+    if (state.selectedId) localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+    else localStorage.removeItem(STORAGE_SELECTED);
   } catch (err) {
-    console.error("Falha de rede ao carregar clientes:", err);
+    console.error("Falha ao carregar clientes:", err);
+    state.clients = getLocalClients();
+    if (!state.clients.some(c => c.id === state.selectedId)) {
+      state.selectedId = state.clients[0]?.id || null;
+    }
   }
 }
 
 async function saveClient(clientObj) {
   const clientSb = getSupabaseClient();
-  if (!clientSb) {
-    showToast("Verifique o ficheiro supabase-config.js.");
-    return null;
-  }
-
   const now = new Date().toISOString();
   const isNew = !clientObj.id;
   const recordId = clientObj.id || ("cl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
 
-  const payloadData = {
+  const normalized = normalizeLocalClient({
+    ...clientObj,
+    id: recordId,
     createdAt: clientObj.createdAt || now,
+    updatedAt: now
+  });
+
+  if (!clientSb) {
+    const idx = state.clients.findIndex(c => c.id === recordId);
+    if (idx >= 0) state.clients[idx] = normalized;
+    else state.clients.unshift(normalized);
+
+    if (!saveLocalClients()) return null;
+    state.selectedId = recordId;
+    localStorage.setItem(STORAGE_SELECTED, recordId);
+    renderAll();
+    return normalized;
+  }
+
+  const payloadData = {
+    createdAt: normalized.createdAt,
     updatedAt: now,
-    ownerName: clientObj.ownerName || "",
-    ownerDoc: clientObj.ownerDoc || "",
-    phone: clientObj.phone || "",
-    email: clientObj.email || "",
-    personType: clientObj.personType || "Pessoa Jurídica (MEI / LTDA / SLU / S.A.)",
-    activity: clientObj.activity || "",
-    brandName: clientObj.brandName || "",
-    presentation: clientObj.presentation || "Mista (nome + logotipo/elemento figurativo)",
-    niceClass: clientObj.niceClass || "",
-    extraClasses: clientObj.extraClasses || "",
-    spec: clientObj.spec || "",
-    logoDataUrl: clientObj.logoDataUrl || "",
-    logoPath: clientObj.logoPath || "",
-    searchTerms: clientObj.searchTerms || "",
-    viabilityStatus: clientObj.viabilityStatus || "Alta viabilidade (sem colidência frontal)",
-    similarMarks: clientObj.similarMarks || "",
-    legalNotes: clientObj.legalNotes || "",
-    processNumber: clientObj.processNumber || "",
-    stage: clientObj.stage || "Viabilidade / Busca",
-    feeService: Number(clientObj.feeService || 0),
-    feeInpi: Number(clientObj.feeInpi || 0),
-    feeOther: Number(clientObj.feeOther || 0),
-    paymentTerms: clientObj.paymentTerms || "",
-    nextDeadline: clientObj.nextDeadline || "",
-    checklist: clientObj.checklist || defaultChecklistMap()
+    ownerName: normalized.ownerName || "",
+    ownerDoc: normalized.ownerDoc || "",
+    phone: normalized.phone || "",
+    email: normalized.email || "",
+    personType: normalized.personType || "Pessoa Jurídica (MEI / LTDA / SLU / S.A.)",
+    activity: normalized.activity || "",
+    brandName: normalized.brandName || "",
+    presentation: normalized.presentation || "Mista (nome + logotipo/elemento figurativo)",
+    niceClass: normalized.niceClass || "",
+    extraClasses: normalized.extraClasses || "",
+    spec: normalized.spec || "",
+    logoDataUrl: normalized.logoDataUrl || "",
+    logoPath: normalized.logoPath || "",
+    searchTerms: normalized.searchTerms || "",
+    viabilityStatus: normalized.viabilityStatus || "Alta viabilidade (sem colidência frontal)",
+    similarMarks: normalized.similarMarks || "",
+    legalNotes: normalized.legalNotes || "",
+    processNumber: normalized.processNumber || "",
+    stage: normalized.stage || "Viabilidade / Busca",
+    feeService: Number(normalized.feeService || 0),
+    feeInpi: Number(normalized.feeInpi || 0),
+    feeOther: Number(normalized.feeOther || 0),
+    paymentTerms: normalized.paymentTerms || "",
+    nextDeadline: normalized.nextDeadline || "",
+    checklist: normalized.checklist || defaultChecklistMap()
   };
 
   const rowPayload = {
@@ -1034,49 +1215,73 @@ async function saveClient(clientObj) {
     data: payloadData
   };
 
-  if (isNew) {
-    rowPayload.created_at = now;
+  if (isNew) rowPayload.created_at = now;
+
+  try {
+    const { error } = await clientSb
+      .from("clients")
+      .upsert(rowPayload, { onConflict: "id" });
+
+    if (error) {
+      console.error("Erro ao salvar no Supabase:", error);
+      const idx = state.clients.findIndex(c => c.id === recordId);
+      if (idx >= 0) state.clients[idx] = normalized;
+      else state.clients.unshift(normalized);
+      if (!saveLocalClients()) return null;
+      state.selectedId = recordId;
+      localStorage.setItem(STORAGE_SELECTED, recordId);
+      renderAll();
+      showToast("Salvo localmente. O Supabase recusou o registro.");
+      return normalized;
+    }
+
+    await loadClients();
+    state.selectedId = recordId;
+    localStorage.setItem(STORAGE_SELECTED, recordId);
+    return state.clients.find(c => c.id === recordId) || normalized;
+  } catch (err) {
+    console.error("Falha ao salvar:", err);
+    const idx = state.clients.findIndex(c => c.id === recordId);
+    if (idx >= 0) state.clients[idx] = normalized;
+    else state.clients.unshift(normalized);
+    if (!saveLocalClients()) return null;
+    state.selectedId = recordId;
+    localStorage.setItem(STORAGE_SELECTED, recordId);
+    renderAll();
+    showToast("Salvo localmente.");
+    return normalized;
   }
-
-  const { error } = await clientSb
-    .from("clients")
-    .upsert(rowPayload, { onConflict: "id" });
-
-  if (error) {
-    console.error("Erro ao salvar no Supabase:", error);
-    showToast("Erro ao salvar no Supabase.");
-    return null;
-  }
-
-  await loadClients();
-  state.selectedId = recordId;
-  localStorage.setItem(STORAGE_SELECTED, recordId);
-  return state.clients.find(c => c.id === recordId) || null;
 }
 
 async function deleteClient(id) {
   const clientSb = getSupabaseClient();
-  if (!clientSb) return showToast("Verifique o ficheiro supabase-config.js.");
-
   const target = state.clients.find(c => c.id === id);
-  if (target?.logoPath) {
-    await clientSb.storage.from("mark-logos").remove([target.logoPath]).catch(() => {});
+
+  if (clientSb) {
+    try {
+      if (target?.logoPath) {
+        await clientSb.storage.from("mark-logos").remove([target.logoPath]).catch(() => {});
+      }
+      const { error } = await clientSb.from("clients").delete().eq("id", id);
+      if (error) {
+        console.error("Erro ao excluir no Supabase:", error);
+        showToast("Erro ao excluir registro.");
+        return;
+      }
+    } catch (err) {
+      console.error("Falha ao excluir no Supabase:", err);
+      showToast("Erro ao excluir registro.");
+      return;
+    }
   }
 
-  const { error } = await clientSb
-    .from("clients")
-    .delete()
-    .eq("id", id);
+  state.clients = state.clients.filter(c => c.id !== id);
+  saveLocalClients();
 
-  if (error) {
-    console.error("Erro ao excluir cliente:", error);
-    showToast("Erro ao excluir registro.");
-    return;
-  }
+  if (state.selectedId === id) state.selectedId = state.clients[0]?.id || null;
+  if (state.selectedId) localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+  else localStorage.removeItem(STORAGE_SELECTED);
 
-  if (state.selectedId === id) {
-    state.selectedId = null;
-  }
   await loadClients();
   renderAll();
   showToast("Registro removido.");
@@ -1250,71 +1455,130 @@ function renderReport() {
     container.innerHTML = `<p class="muted">Cadastre ou selecione um cliente para visualizar o parecer de viabilidade e proposta.</p>`;
     return;
   }
-
+  const e = (v, d = "—") => escapeHTML(v || d);
+  const nl = (v, d) => e(v, d).replaceAll("\n", "<br>");
   const totalInv = Number(c.feeService || 0) + Number(c.feeInpi || 0) + Number(c.feeOther || 0);
   const prog = getChecklistProgress(c);
+  const vs = c.viabilityStatus || "";
+  const lv = vs.includes("Alta") ? "ok" : vs.includes("moderada") ? "warn" : "bad";
+  const verdict = { ok: "Favorável", warn: "Favorável com cautela", bad: "Risco elevado" }[lv];
+  const verdictTxt = {
+    ok: "Não identificamos impedimentos relevantes. Recomendamos seguir com o depósito.",
+    warn: "É possível registrar, com ajustes ou cuidados indicados abaixo.",
+    bad: "Há marcas anteriores que podem impedir o registro. Recomendamos rever a estratégia."
+  }[lv];
+  const docNo = "GR-" + String(c.id || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase();
+  const today = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  const terms = (c.searchTerms || "").split(/[,;\n]+/).map((t) => t.trim()).filter(Boolean);
+
+  const st = c.stage || "";
+  const idx = st.includes("Certificado") ? 4 : st.includes("Deferido") ? 4 : (st.includes("exame") || st.includes("exigência")) ? 3 : st.includes("Protocolado") ? 2 : st.includes("Aguardando") ? 1 : 0;
+  const steps = [["Viabilidade", "Busca e parecer"], ["Contratação", "Proposta e GRU"], ["Protocolo", "Depósito no INPI"], ["Exame", "Publicação RPI e mérito"], ["Certificado", "Vigência de 10 anos"]];
+  const stepsHtml = steps.map(([t, s], i) => {
+    const cls = st.includes("Certificado") ? "done" : i < idx ? "done" : i === idx ? "now" : "";
+    return `<div class="rp-step ${cls}"><div class="rp-dot">${cls === "done" ? "✓" : i + 1}</div><div class="rp-step-t">${t}</div><div class="rp-step-s">${s}</div></div>`;
+  }).join("");
 
   container.innerHTML = `
-    <div class="report-header">
-      <div>
-        <div class="badge b-bordo">PARECER TÉCNICO E PROPOSTA DE REGISTRO</div>
-        <h2 style="margin:8px 0 4px;color:var(--bordo);font-size:20px;">Marca: ${escapeHTML(c.brandName || "—")}</h2>
-        <div class="small muted">GR Serviços Extrajudiciais &amp; Registro de Marcas • Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
+  <article class="rp">
+    <img class="rp-watermark" src="./GRmonograma.png" alt="" />
+    <header class="rp-cover">
+      <div class="rp-cover-top">
+        <img class="rp-cover-logo" src="./LOGObranca.png" alt="GR Serviços Extrajudiciais & Registro de Marcas" />
+        <div class="rp-doc-meta">Documento nº ${escapeHTML(docNo)}<br>Emitido em ${today}<br>Confidencial</div>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;">
-        ${c.logoDataUrl ? `<img src="${c.logoDataUrl}" alt="Marca analisada" style="max-height:72px;max-width:130px;object-fit:contain;border:1px solid var(--borda);border-radius:8px;padding:4px;background:#fff;" />` : ""}
-        <svg width="135" height="76" viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-label="GR">
-          <text x="86" y="74" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="78">G</text>
-          <text x="145" y="72" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="74">R</text>
-          <text x="120" y="102" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" letter-spacing="1">SERVIÇOS EXTRAJUDICIAIS</text>
-          <text x="120" y="119" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" letter-spacing="1">&amp; REGISTRO DE MARCAS</text>
-        </svg>
+      <div class="rp-kicker">Parecer técnico &amp; proposta de registro</div>
+      <h1 class="rp-title">Viabilidade de <em>Marca</em></h1>
+      <div class="rp-brandrow">
+        ${c.logoDataUrl ? `<img class="rp-brandlogo" src="${c.logoDataUrl}" alt="Marca analisada" />` : ""}
+        <div>
+          <div class="rp-brandname">${e(c.brandName)}</div>
+          <div class="rp-brandsub">Preparado para ${e(c.ownerName)}</div>
+        </div>
       </div>
+    </header>
+
+    <div class="rp-body">
+      <div class="rp-summary">
+        <div class="rp-tile">
+          <div class="rp-tile-l">Resultado da análise</div>
+          <div class="rp-meter lv-${lv}"><span></span><span></span><span></span></div>
+          <div class="rp-verdict lv-${lv}-t">${verdict}</div>
+          <div class="rp-tile-s">${verdictTxt}</div>
+        </div>
+        <div class="rp-tile">
+          <div class="rp-tile-l">Classe Nice</div>
+          <div class="rp-tile-v">NCL ${e(c.niceClass)}</div>
+          <div class="rp-tile-s">${c.extraClasses ? "Adicionais: " + e(c.extraClasses) : e(c.presentation)}</div>
+        </div>
+        <div class="rp-tile">
+          <div class="rp-tile-l">Investimento</div>
+          <div class="rp-tile-v">${formatBRL(totalInv)}</div>
+          <div class="rp-tile-s">Honorários + taxas INPI</div>
+        </div>
+      </div>
+
+      <section class="rp-sec">
+        <div class="rp-h"><div class="rp-num">1</div><h4>Quem é o titular</h4></div>
+        <dl class="rp-dl">
+          <div><dt>Nome / Razão social</dt><dd>${e(c.ownerName)}</dd></div>
+          <div><dt>CPF / CNPJ</dt><dd>${e(c.ownerDoc)}</dd></div>
+          <div><dt>Natureza</dt><dd>${e(c.personType)}</dd></div>
+          <div><dt>Ramo de atividade</dt><dd>${e(c.activity)}</dd></div>
+          <div class="rp-full"><dt>Contato</dt><dd>${e(c.phone)}${c.email ? " · " + e(c.email) : ""}</dd></div>
+        </dl>
+      </section>
+
+      <section class="rp-sec">
+        <div class="rp-h"><div class="rp-num">2</div><h4>A marca analisada</h4></div>
+        <dl class="rp-dl">
+          <div><dt>Nome da marca</dt><dd>${e(c.brandName)}</dd></div>
+          <div><dt>Apresentação</dt><dd>${e(c.presentation)}</dd></div>
+          <div class="rp-full"><dt>Produtos / serviços protegidos</dt><dd>${nl(c.spec, "Não especificada.")}</dd></div>
+        </dl>
+      </section>
+
+      <section class="rp-sec">
+        <div class="rp-h"><div class="rp-num">3</div><h4>O que encontramos</h4></div>
+        <div><span class="rp-tile-l">Termos pesquisados</span>
+          <div class="rp-chips">${terms.length ? terms.map((t) => `<span class="rp-chip">${escapeHTML(t)}</span>`).join("") : "—"}</div>
+        </div>
+        <div class="rp-callout"><b>Marcas semelhantes ou anteriores</b>${nl(c.similarMarks, "Nenhuma marca anterior colidente relevante foi localizada na busca preliminar.")}</div>
+        <div class="rp-callout opinion"><b>Nosso parecer e recomendações</b>${nl(c.legalNotes, "Sem observações adicionais.")}</div>
+      </section>
+
+      <section class="rp-sec">
+        <div class="rp-h"><div class="rp-num">4</div><h4>A jornada do seu registro</h4></div>
+        <div class="rp-steps">${stepsHtml}</div>
+        <p class="rp-tile-s" style="text-align:center;margin-top:10px;">Processo INPI: <strong>${e(c.processNumber, "a protocolar")}</strong> · Etapas concluídas: ${prog.done} de ${prog.total} (${prog.pct}%)</p>
+      </section>
+
+      <section class="rp-sec">
+        <div class="rp-h"><div class="rp-num">5</div><h4>Investimento</h4></div>
+        <table class="rp-invest">
+          <tr><td>Honorários GR Assessoria</td><td>${formatBRL(c.feeService)}</td></tr>
+          <tr><td>Taxas / retribuições oficiais INPI</td><td>${formatBRL(c.feeInpi)}</td></tr>
+          <tr><td>Outros custos e diligências</td><td>${formatBRL(c.feeOther)}</td></tr>
+        </table>
+        <div class="rp-total"><span>Investimento total estimado</span><strong>${formatBRL(totalInv)}</strong></div>
+        <div class="rp-two">
+          <div class="rp-note"><b>Condições e validade</b>${e(c.paymentTerms, "Conforme condições apresentadas ao cliente.")}</div>
+          <div class="rp-note"><b>Próximo passo</b>${e(c.nextDeadline, "Acompanhar as publicações semanais na RPI (terças-feiras).")}</div>
+        </div>
+      </section>
+
+      <div class="rp-sign">
+        <div class="rp-sign-line">GR Serviços Extrajudiciais &amp; Registro de Marcas</div>
+        <div class="rp-sign-line">${e(c.ownerName, "Cliente")} — De acordo</div>
+      </div>
+      <p class="rp-disclaimer">Este parecer baseia-se em busca preliminar nas bases públicas do INPI na data de emissão e não garante a concessão do registro, que depende de exame do órgão.</p>
     </div>
 
-    <div class="grid-2">
-      <div>
-        <p class="small"><strong>Titular:</strong> ${escapeHTML(c.ownerName || "—")}</p>
-        <p class="small"><strong>CPF/CNPJ:</strong> ${escapeHTML(c.ownerDoc || "—")} • <strong>Tipo:</strong> ${escapeHTML(c.personType || "—")}</p>
-        <p class="small"><strong>Contato:</strong> ${escapeHTML(c.phone || "—")} ${c.email ? "• " + escapeHTML(c.email) : ""}</p>
-        <p class="small"><strong>Ramo / Atividade:</strong> ${escapeHTML(c.activity || "—")}</p>
-      </div>
-      <div>
-        <p class="small"><strong>Apresentação:</strong> ${escapeHTML(c.presentation || "—")}</p>
-        <p class="small"><strong>Classe Nice (NCL):</strong> ${escapeHTML(c.niceClass || "—")} ${c.extraClasses ? `(Adicionais: ${escapeHTML(c.extraClasses)})` : ""}</p>
-        <p class="small"><strong>Processo INPI:</strong> ${escapeHTML(c.processNumber || "Ainda não protocolado")} • ${stageBadge(c.stage)}</p>
-        <p class="small"><strong>Etapas concluídas:</strong> ${prog.done} de ${prog.total} (${prog.pct}%)</p>
-      </div>
-    </div>
-
-    <div class="mt-3">
-      <p class="small"><strong>Especificação de produtos/serviços:</strong> ${escapeHTML(c.spec || "Não especificada.")}</p>
-    </div>
-
-    <hr style="border:0;border-top:1px solid var(--borda);margin:16px 0;" />
-
-    <div>
-      <p class="small"><strong>Diagnóstico de viabilidade:</strong> ${viabilityBadge(c.viabilityStatus)}</p>
-      <p class="small"><strong>Termos / Radicais pesquisados:</strong> ${escapeHTML(c.searchTerms || "—")}</p>
-      <p class="small"><strong>Marcas semelhantes / anteriores encontradas:</strong><br>${escapeHTML(c.similarMarks || "Nenhuma marca anterior colidente relevante registrada na busca preliminar.").replaceAll("\n", "<br>")}</p>
-      <p class="small"><strong>Parecer técnico e recomendações:</strong><br>${escapeHTML(c.legalNotes || "Sem observações adicionais.").replaceAll("\n", "<br>")}</p>
-    </div>
-
-    <hr style="border:0;border-top:1px solid var(--borda);margin:16px 0;" />
-
-    <div class="grid-2">
-      <div>
-        <p class="small"><strong>Honorários GR Assessoria:</strong> ${formatBRL(c.feeService)}</p>
-        <p class="small"><strong>Taxas / Retribuições INPI:</strong> ${formatBRL(c.feeInpi)}</p>
-        <p class="small"><strong>Outros custos:</strong> ${formatBRL(c.feeOther)}</p>
-        <p style="font-size:15px;color:var(--bordo);margin:6px 0 0;"><strong>Investimento total estimado: ${formatBRL(totalInv)}</strong></p>
-      </div>
-      <div>
-        <p class="small"><strong>Condições e validade:</strong> ${escapeHTML(c.paymentTerms || "Conforme condições apresentadas ao cliente.")}</p>
-        <p class="small"><strong>Próximo prazo / Alerta:</strong> ${escapeHTML(c.nextDeadline || "Acompanhar publicações semanais na RPI (terças-feiras).")}</p>
-      </div>
-    </div>
-  `;
+    <footer class="rp-foot">
+      <img src="./LOGOtransparente.png" alt="GR" />
+      <div style="text-align:right;">Atendimento: seg. a sex., 10h às 16h30<br>Documento nº ${escapeHTML(docNo)} · ${today}</div>
+    </footer>
+  </article>`;
 }
 
 function renderChecklist() {
@@ -1408,34 +1672,91 @@ function editClient(id) {
 
 async function uploadMarkLogo(file, clientIdHint) {
   const clientSb = getSupabaseClient();
+
   if (!clientSb) {
-    showToast("Verifique o ficheiro supabase-config.js.");
-    return { logoPath: "", logoDataUrl: "" };
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ logoPath: "", logoDataUrl: reader.result || "" });
+      reader.onerror = () => {
+        console.error("Erro ao ler imagem do logotipo.");
+        showToast("Não foi possível carregar a imagem.");
+        resolve({ logoPath: "", logoDataUrl: "" });
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
   const safeId = clientIdHint || ("tmp_" + Date.now());
   const path = `${safeId}/${Date.now()}.${ext}`;
 
-  const { error: upErr } = await clientSb.storage
-    .from("mark-logos")
-    .upload(path, file, { upsert: true, contentType: file.type || "image/png" });
+  try {
+    const { error: upErr } = await clientSb.storage
+      .from("mark-logos")
+      .upload(path, file, { upsert: true, contentType: file.type || "image/png" });
 
-  if (upErr) {
-    console.error("Erro no upload do logotipo:", upErr);
-    showToast("Falha ao enviar imagem do logotipo.");
+    if (upErr) {
+      console.error("Erro no upload do logotipo:", upErr);
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ logoPath: "", logoDataUrl: reader.result || "" });
+        reader.onerror = () => resolve({ logoPath: "", logoDataUrl: "" });
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const { data: signed, error: signErr } = await clientSb.storage
+      .from("mark-logos")
+      .createSignedUrl(path, 60 * 60 * 24);
+
+    if (signErr) return { logoPath: path, logoDataUrl: "" };
+    return { logoPath: path, logoDataUrl: signed?.signedUrl || "" };
+  } catch (err) {
+    console.error("Falha no upload do logotipo:", err);
     return { logoPath: "", logoDataUrl: "" };
   }
+}
 
-  const { data: signed, error: signErr } = await clientSb.storage
-    .from("mark-logos")
-    .createSignedUrl(path, 60 * 60 * 24);
+async function generateFictitiousClient() {
+  const stamp = Date.now().toString().slice(-4);
+  const client = {
+    id: "demo_" + Date.now(),
+    createdAt: new Date().toISOString(),
+    ownerName: "Ateliê Aurora Fictício " + stamp,
+    ownerDoc: "00.000.000/0001-00",
+    phone: "(21) 90000-0000",
+    email: "cliente.ficticio@exemplo.com",
+    personType: "Pessoa Jurídica (MEI / LTDA / SLU / S.A.)",
+    activity: "Comércio de artigos de decoração",
+    brandName: "AURORA CASA",
+    presentation: "Mista (nome + logotipo/elemento figurativo)",
+    niceClass: "20",
+    extraClasses: "35",
+    spec: "Artigos de decoração, objetos para casa e comércio varejista relacionado.",
+    searchTerms: "Aurora, Aurora Casa, AuroraCasa",
+    viabilityStatus: "Alta viabilidade (sem colidência frontal)",
+    similarMarks: "Exemplo fictício para testes. Nenhuma busca real foi realizada.",
+    legalNotes: "Cadastro fictício criado apenas para testar cadastro, parecer, checklist e PDF.",
+    processNumber: "",
+    stage: "Viabilidade / Busca",
+    feeService: 600,
+    feeInpi: 0,
+    feeOther: 0,
+    paymentTerms: "Exemplo fictício — não representa proposta comercial real.",
+    nextDeadline: "Exemplo fictício — revisar antes de qualquer protocolo.",
+    checklist: defaultChecklistMap(),
+    logoPath: "",
+    logoDataUrl: ""
+  };
 
-  if (signErr) {
-    return { logoPath: path, logoDataUrl: "" };
+  const saved = await saveClient(client);
+  if (saved) {
+    state.selectedId = saved.id;
+    localStorage.setItem(STORAGE_SELECTED, saved.id);
+    renderAll();
+    switchView("clients");
+    showToast("Cliente fictício criado para teste.");
   }
-
-  return { logoPath: path, logoDataUrl: signed?.signedUrl || "" };
 }
 
 function renderAll() {
@@ -1519,13 +1840,24 @@ $("#btnQuickNew")?.addEventListener("click", () => {
   switchView("new-viability");
 });
 
+$("#btnGenerateFakeClient")?.addEventListener("click", generateFictitiousClient);
+
 $("#btnCancelEdit")?.addEventListener("click", () => {
   resetForm();
   switchView("clients");
 });
 
-$("#btnPrintReport")?.addEventListener("click", () => window.print());
-$("#btnPrintReport2")?.addEventListener("click", () => window.print());
+function printReport() {
+  if (!getSelectedClient()) return showToast("Selecione um cliente para gerar o PDF.");
+  switchView("clients");
+  renderReport();
+  document.body.classList.add("printing-report");
+  const imgs = Array.from(document.querySelectorAll("#reportContainer img"));
+  Promise.all(imgs.map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))).then(() => setTimeout(() => window.print(), 150));
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("printing-report"));
+$("#btnPrintReport")?.addEventListener("click", printReport);
+$("#btnPrintReport2")?.addEventListener("click", printReport);
 
 $("#btnCopyReport")?.addEventListener("click", async () => {
   const c = getSelectedClient();
@@ -1604,7 +1936,6 @@ $("#viabilityForm")?.addEventListener("submit", async (e) => {
   }
 });
 
-renderAll();
 loadClients().then(() => renderAll());
 </script>
 </body>
