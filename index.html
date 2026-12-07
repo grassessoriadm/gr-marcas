@@ -453,6 +453,23 @@
 </style>
 </head>
 <body>
+<div id="authRoot" style="position:fixed;inset:0;background:#16324f;display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;">
+  <div style="background:#fff;border-radius:14px;padding:28px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);">
+    <h2 style="margin:0 0 6px;color:#16324f;font-size:20px;">GR Marcas</h2>
+    <p style="margin:0 0 18px;color:#5c6672;font-size:13px;">Acesso restrito ao sistema de gestão.</p>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">E-mail</label>
+      <input id="authEmail" type="email" placeholder="seu@email.com" style="width:100%;padding:9px 11px;border:1px solid #d5cfc3;border-radius:9px;">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Senha</label>
+      <input id="authPassword" type="password" placeholder="••••••••" style="width:100%;padding:9px 11px;border:1px solid #d5cfc3;border-radius:9px;">
+    </div>
+    <button id="authLoginBtn" type="button" style="width:100%;padding:10px;border:0;border-radius:9px;background:#16324f;color:#fff;font-weight:700;cursor:pointer;">Entrar</button>
+    <div id="authError" style="color:#9e2a2b;font-size:12px;margin-top:10px;min-height:16px;"></div>
+  </div>
+</div>
+
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -489,6 +506,7 @@
     <div class="sidebar-footer">
       <div><strong>GR Serviços Extrajudiciais & Registro de Marcas</strong></div>
       <div class="mt-2">Dados sincronizados com segurança na nuvem (Supabase).</div>
+      <button type="button" id="authLogoutBtn" class="btn btn-sm mt-3" style="width:100%;justify-content:center;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);">Sair da conta</button>
     </div>
   </aside>
 
@@ -924,4 +942,686 @@ function normalizeClientRow(row) {
 async function refreshLogoUrlIfNeeded(client) {
   if (!client || !client.logoPath) return client;
   try {
-    const { data, error } = await sb.
+    const { data, error } = await sb.storage
+      .from("mark-logos")
+      .createSignedUrl(client.logoPath, 60 * 60 * 24);
+    if (!error && data?.signedUrl) {
+      client.logoDataUrl = data.signedUrl;
+    }
+  } catch (err) {
+    console.warn("Não foi possível renovar URL assinada do logotipo:", err);
+  }
+  return client;
+}
+
+async function loadClients() {
+  const { data, error } = await sb
+    .from("clients")
+    .select("*")
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("Erro ao carregar clientes:", error);
+    showToast("Erro ao carregar dados do Supabase.");
+    return;
+  }
+
+  state.clients = (data || []).map(normalizeClientRow);
+
+  await Promise.all(
+    state.clients
+      .filter(c => c.logoPath)
+      .map(c => refreshLogoUrlIfNeeded(c))
+  );
+
+  if (!state.clients.some(c => c.id === state.selectedId)) {
+    state.selectedId = state.clients[0]?.id || null;
+  }
+  if (state.selectedId) {
+    localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+  } else {
+    localStorage.removeItem(STORAGE_SELECTED);
+  }
+}
+
+async function saveClient(clientObj) {
+  const now = new Date().toISOString();
+  const isNew = !clientObj.id;
+  const recordId = clientObj.id || ("cl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
+
+  const payloadData = {
+    createdAt: clientObj.createdAt || now,
+    updatedAt: now,
+    ownerName: clientObj.ownerName || "",
+    ownerDoc: clientObj.ownerDoc || "",
+    phone: clientObj.phone || "",
+    email: clientObj.email || "",
+    personType: clientObj.personType || "Pessoa Jurídica (MEI / LTDA / SLU / S.A.)",
+    activity: clientObj.activity || "",
+    brandName: clientObj.brandName || "",
+    presentation: clientObj.presentation || "Mista (nome + logotipo/elemento figurativo)",
+    niceClass: clientObj.niceClass || "",
+    extraClasses: clientObj.extraClasses || "",
+    spec: clientObj.spec || "",
+    logoDataUrl: clientObj.logoDataUrl || "",
+    logoPath: clientObj.logoPath || "",
+    searchTerms: clientObj.searchTerms || "",
+    viabilityStatus: clientObj.viabilityStatus || "Alta viabilidade (sem colidência frontal)",
+    similarMarks: clientObj.similarMarks || "",
+    legalNotes: clientObj.legalNotes || "",
+    processNumber: clientObj.processNumber || "",
+    stage: clientObj.stage || "Viabilidade / Busca",
+    feeService: Number(clientObj.feeService || 0),
+    feeInpi: Number(clientObj.feeInpi || 0),
+    feeOther: Number(clientObj.feeOther || 0),
+    paymentTerms: clientObj.paymentTerms || "",
+    nextDeadline: clientObj.nextDeadline || "",
+    checklist: clientObj.checklist || defaultChecklistMap()
+  };
+
+  const rowPayload = {
+    id: recordId,
+    owner_name: payloadData.ownerName,
+    owner_doc: payloadData.ownerDoc,
+    phone: payloadData.phone,
+    email: payloadData.email,
+    brand_name: payloadData.brandName,
+    nice_class: payloadData.niceClass,
+    process_number: payloadData.processNumber,
+    stage: payloadData.stage,
+    updated_at: now,
+    data: payloadData
+  };
+
+  if (isNew) {
+    rowPayload.created_at = now;
+  }
+
+  const { error } = await sb
+    .from("clients")
+    .upsert(rowPayload, { onConflict: "id" });
+
+  if (error) {
+    console.error("Erro ao salvar no Supabase:", error);
+    showToast("Erro ao salvar no Supabase.");
+    return null;
+  }
+
+  await loadClients();
+  state.selectedId = recordId;
+  localStorage.setItem(STORAGE_SELECTED, recordId);
+  return state.clients.find(c => c.id === recordId) || null;
+}
+
+async function deleteClient(id) {
+  const target = state.clients.find(c => c.id === id);
+  if (target?.logoPath) {
+    await sb.storage.from("mark-logos").remove([target.logoPath]).catch(() => {});
+  }
+
+  const { error } = await sb
+    .from("clients")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao excluir cliente:", error);
+    showToast("Erro ao excluir registro.");
+    return;
+  }
+
+  if (state.selectedId === id) {
+    state.selectedId = null;
+  }
+  await loadClients();
+  renderAll();
+  showToast("Registro removido.");
+}
+
+function getSelectedClient() {
+  return state.clients.find(c => c.id === state.selectedId) || state.clients[0] || null;
+}
+
+function getChecklistProgress(client) {
+  if (!client || !client.checklist) return { done: 0, total: CHECKLIST_TEMPLATE.length, pct: 0 };
+  const total = CHECKLIST_TEMPLATE.length;
+  const done = CHECKLIST_TEMPLATE.filter(item => client.checklist[item.id]?.done).length;
+  return { done, total, pct: Math.round((done / total) * 100) };
+}
+
+function stageBadge(stage = "") {
+  if (stage.includes("Certificado") || stage.includes("Deferido")) return `<span class="badge b-ok">${escapeHTML(stage)}</span>`;
+  if (stage.includes("exigência") || stage.includes("Oposição") || stage.includes("Indeferido")) return `<span class="badge b-bad">${escapeHTML(stage)}</span>`;
+  if (stage.includes("Viabilidade") || stage.includes("Aguardando")) return `<span class="badge b-gold">${escapeHTML(stage)}</span>`;
+  return `<span class="badge b-info">${escapeHTML(stage)}</span>`;
+}
+
+function viabilityBadge(status = "") {
+  if (status.includes("Alta")) return `<span class="badge b-ok">${escapeHTML(status)}</span>`;
+  if (status.includes("moderada")) return `<span class="badge b-warn">${escapeHTML(status)}</span>`;
+  return `<span class="badge b-bad">${escapeHTML(status)}</span>`;
+}
+
+function switchView(viewName) {
+  const titles = {
+    "dashboard": ["Painel geral", "Visão consolidada de viabilidades, protocolos INPI, prazos e honorários."],
+    "clients": ["Clientes e processos", "Consulte processos, edite cadastros e emita pareceres de viabilidade e propostas."],
+    "new-viability": ["Cadastro de viabilidade / processo", "Preencha os dados do titular, busca de anterioridade, andamento e valores."],
+    "checklist": ["Checklist operacional de registro", "Acompanhe as 10 etapas essenciais desde a viabilidade até o pós-registro."],
+    "reference": ["Central de referência (INPI / Marcas)", "Consulta rápida de apresentações, classes de Nice, prazos e vigilância."]
+  };
+
+  $$(".view").forEach(v => v.classList.add("hidden"));
+  const target = $(`#view-${viewName}`);
+  if (target) target.classList.remove("hidden");
+
+  $$("#nav button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === viewName);
+  });
+
+  if (titles[viewName]) {
+    $("#pageTitle").textContent = titles[viewName][0];
+    $("#pageSubtitle").textContent = titles[viewName][1];
+  }
+
+  if (viewName === "new-viability" && !$("#editId").value) {
+    resetForm();
+  }
+  renderAll();
+}
+
+function renderClientSelector() {
+  const sel = $("#activeClientSelect");
+  if (!state.clients.length) {
+    sel.innerHTML = `<option value="">Nenhum cliente cadastrado</option>`;
+    return;
+  }
+  const current = getSelectedClient();
+  sel.innerHTML = state.clients.map(c =>
+    `<option value="${escapeHTML(c.id)}" ${current && c.id === current.id ? "selected" : ""}>${escapeHTML(c.brandName || "Sem marca")} — ${escapeHTML(c.ownerName || "Sem titular")}</option>`
+  ).join("");
+}
+
+function renderDashboard() {
+  const total = state.clients.length;
+  const fav = state.clients.filter(c => (c.viabilityStatus || "").includes("Alta") || (c.viabilityStatus || "").includes("moderada")).length;
+  const pending = state.clients.filter(c => {
+    const s = (c.stage || "").toLowerCase();
+    return s.includes("exigência") || s.includes("oposição") || s.includes("aguardando");
+  }).length;
+  const feesSum = state.clients.reduce((acc, c) => acc + Number(c.feeService || 0), 0);
+  const viabCount = state.clients.filter(c => (c.stage || "").toLowerCase().includes("viabilidade")).length;
+  const activeCount = total - viabCount;
+
+  $("#kpiTotal").textContent = total;
+  $("#kpiViabilitySplit").textContent = `${viabCount} viabilidades • ${activeCount} demais fases`;
+  $("#kpiFavorable").textContent = fav;
+  $("#kpiPending").textContent = pending;
+  $("#kpiFees").textContent = formatBRL(feesSum);
+
+  $("#navCountAll").textContent = total;
+  $("#navCountActive").textContent = activeCount;
+
+  const tbody = $("#dashboardTableBody");
+  if (!state.clients.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="muted">Nenhuma marca cadastrada ainda. Clique em <strong>+ Nova viabilidade</strong> para começar.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.clients.slice(0, 6).map(c => {
+    const prog = getChecklistProgress(c);
+    return `
+      <tr style="cursor:pointer;" onclick="selectAndOpen('${escapeHTML(c.id)}', 'clients')">
+        <td><strong>${escapeHTML(c.brandName || "—")}</strong><br><span class="small muted">${escapeHTML(c.ownerName || "")}</span></td>
+        <td><span class="small">${escapeHTML(c.niceClass || "NCL a definir")}</span><br><span class="small muted">${escapeHTML((c.presentation || "").split(" (")[0])}</span></td>
+        <td>${stageBadge(c.stage)}</td>
+        <td style="min-width:110px;">
+          <span class="small"><strong>${prog.pct}%</strong> (${prog.done}/${prog.total})</span>
+          <div class="progress-bar"><div class="progress-fill" style="width:${prog.pct}%;"></div></div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderClientsTable() {
+  const q = ($("#searchClientInput").value || "").trim().toLowerCase();
+  const filtered = state.clients.filter(c => {
+    if (!q) return true;
+    return [c.brandName, c.ownerName, c.ownerDoc, c.processNumber, c.niceClass, c.stage]
+      .some(v => String(v || "").toLowerCase().includes(q));
+  });
+
+  const tbody = $("#clientsTableBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted">Nenhum registro encontrado.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => {
+    const totalInv = Number(c.feeService || 0) + Number(c.feeInpi || 0) + Number(c.feeOther || 0);
+    return `
+      <tr>
+        <td><strong>${escapeHTML(c.brandName || "—")}</strong></td>
+        <td>${escapeHTML(c.ownerName || "—")}<br><span class="small muted">${escapeHTML(c.ownerDoc || "")}</span></td>
+        <td>${escapeHTML(c.niceClass || "—")}<br><span class="small muted">${escapeHTML((c.presentation || "").split(" (")[0])}</span></td>
+        <td>${escapeHTML(c.processNumber || "Não protocolado")}</td>
+        <td>${stageBadge(c.stage)}</td>
+        <td><strong>${formatBRL(totalInv)}</strong><br><span class="small muted">Serv: ${formatBRL(c.feeService)}</span></td>
+        <td class="no-print" style="white-space:nowrap;">
+          <button type="button" class="btn btn-sm" onclick="selectAndOpen('${escapeHTML(c.id)}', 'clients')">Ver parecer</button>
+          <button type="button" class="btn btn-sm" onclick="editClient('${escapeHTML(c.id)}')">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="askDeleteClient('${escapeHTML(c.id)}')">Excluir</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function buildReportText(c) {
+  const totalInv = Number(c.feeService || 0) + Number(c.feeInpi || 0) + Number(c.feeOther || 0);
+  return [
+    `PARECER DE VIABILIDADE E PROPOSTA — GR SERVIÇOS EXTRAJUDICIAIS & REGISTRO DE MARCAS`,
+    `Titular: ${c.ownerName || "-"} (${c.ownerDoc || "Doc. não informado"})`,
+    `Marca analisada: ${c.brandName || "-"} | Apresentação: ${c.presentation || "-"}`,
+    `Classe Nice (NCL): ${c.niceClass || "-"} ${c.extraClasses ? "| Adicionais: " + c.extraClasses : ""}`,
+    `Especificação: ${c.spec || "-"}`,
+    `Termos pesquisados: ${c.searchTerms || "-"}`,
+    `Diagnóstico de viabilidade: ${c.viabilityStatus || "-"}`,
+    `Marcas semelhantes / anteriores: ${c.similarMarks || "Nenhuma colidência relevante apontada na busca preliminar."}`,
+    `Análise técnica e recomendações: ${c.legalNotes || "-"}`,
+    `Processo INPI: ${c.processNumber || "A protocolar"} | Fase atual: ${c.stage || "-"}`,
+    `Investimento estimado: Honorários GR (${formatBRL(c.feeService)}) + Taxas INPI (${formatBRL(c.feeInpi)}) + Outros (${formatBRL(c.feeOther)}) = Total ${formatBRL(totalInv)}`,
+    `Condições / Validade: ${c.paymentTerms || "Conforme combinado em proposta."}`,
+    `Próximo passo / Prazo: ${c.nextDeadline || "Acompanhar publicação semanal na RPI (terças-feiras)."}`
+  ].join("\n");
+}
+
+function renderReport() {
+  const c = getSelectedClient();
+  const container = $("#reportContainer");
+  if (!c) {
+    container.innerHTML = `<p class="muted">Cadastre ou selecione um cliente para visualizar o parecer de viabilidade e proposta.</p>`;
+    return;
+  }
+
+  const totalInv = Number(c.feeService || 0) + Number(c.feeInpi || 0) + Number(c.feeOther || 0);
+  const prog = getChecklistProgress(c);
+
+  container.innerHTML = `
+    <div class="report-header">
+      <div>
+        <div class="badge b-gold">PARECER TÉCNICO E PROPOSTA DE REGISTRO</div>
+        <h2 style="margin:8px 0 4px;color:var(--primary);font-size:20px;">Marca: ${escapeHTML(c.brandName || "—")}</h2>
+        <div class="small muted">GR Serviços Extrajudiciais & Registro de Marcas • Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
+      </div>
+      ${c.logoDataUrl ? `<img src="${c.logoDataUrl}" alt="Logotipo da marca" style="max-height:76px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;" />` : ""}
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <p class="small"><strong>Titular:</strong> ${escapeHTML(c.ownerName || "—")}</p>
+        <p class="small"><strong>CPF/CNPJ:</strong> ${escapeHTML(c.ownerDoc || "—")} • <strong>Tipo:</strong> ${escapeHTML(c.personType || "—")}</p>
+        <p class="small"><strong>Contato:</strong> ${escapeHTML(c.phone || "—")} ${c.email ? "• " + escapeHTML(c.email) : ""}</p>
+        <p class="small"><strong>Ramo / Atividade:</strong> ${escapeHTML(c.activity || "—")}</p>
+      </div>
+      <div>
+        <p class="small"><strong>Apresentação:</strong> ${escapeHTML(c.presentation || "—")}</p>
+        <p class="small"><strong>Classe Nice (NCL):</strong> ${escapeHTML(c.niceClass || "—")} ${c.extraClasses ? `(Adicionais: ${escapeHTML(c.extraClasses)})` : ""}</p>
+        <p class="small"><strong>Processo INPI:</strong> ${escapeHTML(c.processNumber || "Ainda não protocolado")} • ${stageBadge(c.stage)}</p>
+        <p class="small"><strong>Etapas concluídas:</strong> ${prog.done} de ${prog.total} (${prog.pct}%)</p>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <p class="small"><strong>Especificação de produtos/serviços:</strong> ${escapeHTML(c.spec || "Não especificada.")}</p>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+
+    <div>
+      <p class="small"><strong>Diagnóstico de viabilidade:</strong> ${viabilityBadge(c.viabilityStatus)}</p>
+      <p class="small"><strong>Termos / Radicais pesquisados:</strong> ${escapeHTML(c.searchTerms || "—")}</p>
+      <p class="small"><strong>Marcas semelhantes / anteriores encontradas:</strong><br>${escapeHTML(c.similarMarks || "Nenhuma marca anterior colidente relevante registrada na busca preliminar.").replaceAll("\n", "<br>")}</p>
+      <p class="small"><strong>Parecer técnico e recomendações:</strong><br>${escapeHTML(c.legalNotes || "Sem observações adicionais.").replaceAll("\n", "<br>")}</p>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+
+    <div class="grid-2">
+      <div>
+        <p class="small"><strong>Honorários GR Assessoria:</strong> ${formatBRL(c.feeService)}</p>
+        <p class="small"><strong>Taxas / Retribuições INPI:</strong> ${formatBRL(c.feeInpi)}</p>
+        <p class="small"><strong>Outros custos:</strong> ${formatBRL(c.feeOther)}</p>
+        <p style="font-size:15px;color:var(--primary);margin:6px 0 0;"><strong>Investimento total estimado: ${formatBRL(totalInv)}</strong></p>
+      </div>
+      <div>
+        <p class="small"><strong>Condições e validade:</strong> ${escapeHTML(c.paymentTerms || "Conforme condições apresentadas ao cliente.")}</p>
+        <p class="small"><strong>Próximo prazo / Alerta:</strong> ${escapeHTML(c.nextDeadline || "Acompanhar publicações semanais na RPI (terças-feiras).")}</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderChecklist() {
+  const c = getSelectedClient();
+  const wrap = $("#checklistItems");
+  if (!c) {
+    $("#checklistClientSubtitle").textContent = "Cadastre ou selecione um cliente para gerenciar o checklist.";
+    $("#checklistPercent").textContent = "0%";
+    $("#checklistBar").style.width = "0%";
+    wrap.innerHTML = `<p class="muted">Nenhum cliente selecionado.</p>`;
+    return;
+  }
+
+  $("#checklistClientSubtitle").textContent = `Cliente: ${c.ownerName || "—"} • Marca: ${c.brandName || "—"} (${c.stage || ""})`;
+  const prog = getChecklistProgress(c);
+  $("#checklistPercent").textContent = `${prog.pct}% (${prog.done}/${prog.total})`;
+  $("#checklistBar").style.width = `${prog.pct}%`;
+
+  wrap.innerHTML = CHECKLIST_TEMPLATE.map(item => {
+    const entry = c.checklist[item.id] || { done: false, note: "" };
+    return `
+      <div class="checklist-item">
+        <div class="checklist-top">
+          <div class="checklist-title">
+            <input type="checkbox" ${entry.done ? "checked" : ""} onchange="toggleChecklistItem('${escapeHTML(c.id)}', '${item.id}', this.checked)" />
+            <span>${escapeHTML(item.title)}</span>
+          </div>
+          <span class="badge ${entry.done ? "b-ok" : "b-info"}">${entry.done ? "Concluída" : "Pendente"}</span>
+        </div>
+        <div class="checklist-desc">${escapeHTML(item.desc)}</div>
+        <div class="checklist-note">
+          <input type="text" value="${escapeHTML(entry.note || "")}" placeholder="Anotação desta etapa (ex.: data, protocolo, GRU, observação)..." onchange="updateChecklistNote('${escapeHTML(c.id)}', '${item.id}', this.value)" />
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function toggleChecklistItem(clientId, itemId, done) {
+  const c = state.clients.find(x => x.id === clientId);
+  if (!c) return;
+  c.checklist[itemId] = { ...(c.checklist[itemId] || { note: "" }), done };
+  await saveClient(c);
+  renderAll();
+  showToast(done ? "Etapa marcada como concluída." : "Etapa marcada como pendente.");
+}
+
+async function updateChecklistNote(clientId, itemId, note) {
+  const c = state.clients.find(x => x.id === clientId);
+  if (!c) return;
+  c.checklist[itemId] = { ...(c.checklist[itemId] || { done: false }), note };
+  await saveClient(c);
+  showToast("Anotação salva.");
+}
+
+function resetForm() {
+  $("#viabilityForm").reset();
+  $("#editId").value = "";
+  $("#fFeeService").value = "0";
+  $("#fFeeInpi").value = "0";
+  $("#fFeeOther").value = "0";
+  $("#logoPreviewWrap").classList.add("hidden");
+  $("#logoPreviewImg").src = "";
+  delete $("#fLogoFile").dataset.logoPath;
+  delete $("#fLogoFile").dataset.logoDataUrl;
+}
+
+function editClient(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  $("#editId").value = c.id;
+  $("#fOwnerName").value = c.ownerName || "";
+  $("#fOwnerDoc").value = c.ownerDoc || "";
+  $("#fPhone").value = c.phone || "";
+  $("#fEmail").value = c.email || "";
+  $("#fPersonType").value = c.personType || "Pessoa Jurídica (MEI / LTDA / SLU / S.A.)";
+  $("#fActivity").value = c.activity || "";
+  $("#fBrandName").value = c.brandName || "";
+  $("#fPresentation").value = c.presentation || "Mista (nome + logotipo/elemento figurativo)";
+  $("#fNiceClass").value = c.niceClass || "";
+  $("#fExtraClasses").value = c.extraClasses || "";
+  $("#fSpec").value = c.spec || "";
+  $("#fSearchTerms").value = c.searchTerms || "";
+  $("#fViabilityStatus").value = c.viabilityStatus || "Alta viabilidade (sem colidência frontal)";
+  $("#fSimilarMarks").value = c.similarMarks || "";
+  $("#fLegalNotes").value = c.legalNotes || "";
+  $("#fProcessNumber").value = c.processNumber || "";
+  $("#fStage").value = c.stage || "Viabilidade / Busca";
+  $("#fFeeService").value = c.feeService ?? 0;
+  $("#fFeeInpi").value = c.feeInpi ?? 0;
+  $("#fFeeOther").value = c.feeOther ?? 0;
+  $("#fPaymentTerms").value = c.paymentTerms || "";
+  $("#fNextDeadline").value = c.nextDeadline || "";
+
+  $("#fLogoFile").dataset.logoPath = c.logoPath || "";
+  $("#fLogoFile").dataset.logoDataUrl = c.logoDataUrl || "";
+  if (c.logoDataUrl) {
+    $("#logoPreviewImg").src = c.logoDataUrl;
+    $("#logoPreviewWrap").classList.remove("hidden");
+  } else {
+    $("#logoPreviewWrap").classList.add("hidden");
+    $("#logoPreviewImg").src = "";
+  }
+
+  switchView("new-viability");
+}
+
+async function uploadMarkLogo(file, clientIdHint) {
+  const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const safeId = clientIdHint || ("tmp_" + Date.now());
+  const path = `${safeId}/${Date.now()}.${ext}`;
+
+  const { error: upErr } = await sb.storage
+    .from("mark-logos")
+    .upload(path, file, { upsert: true, contentType: file.type || "image/png" });
+
+  if (upErr) {
+    console.error("Erro no upload do logotipo:", upErr);
+    showToast("Falha ao enviar imagem do logotipo.");
+    return { logoPath: "", logoDataUrl: "" };
+  }
+
+  const { data: signed, error: signErr } = await sb.storage
+    .from("mark-logos")
+    .createSignedUrl(path, 60 * 60 * 24);
+
+  if (signErr) {
+    console.error("Erro ao gerar URL assinada:", signErr);
+    return { logoPath: path, logoDataUrl: "" };
+  }
+
+  return { logoPath: path, logoDataUrl: signed?.signedUrl || "" };
+}
+
+function selectAndOpen(id, view) {
+  state.selectedId = id;
+  localStorage.setItem(STORAGE_SELECTED, id);
+  switchView(view);
+}
+
+function askDeleteClient(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  if (confirm(`Deseja realmente excluir o registro da marca "${c.brandName || c.ownerName}"?`)) {
+    deleteClient(id);
+  }
+}
+
+function renderAll() {
+  renderClientSelector();
+  renderDashboard();
+  renderClientsTable();
+  renderReport();
+  renderChecklist();
+}
+
+$("#nav").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-view]");
+  if (btn) switchView(btn.dataset.view);
+});
+
+$("#activeClientSelect").addEventListener("change", (e) => {
+  state.selectedId = e.target.value || null;
+  if (state.selectedId) localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+  renderAll();
+});
+
+$("#searchClientInput").addEventListener("input", renderClientsTable);
+
+$("#btnQuickNew").addEventListener("click", () => {
+  resetForm();
+  switchView("new-viability");
+});
+
+$("#btnCancelEdit").addEventListener("click", () => {
+  resetForm();
+  switchView("clients");
+});
+
+$("#btnPrintReport").addEventListener("click", () => window.print());
+$("#btnPrintReport2").addEventListener("click", () => window.print());
+
+$("#btnCopyReport").addEventListener("click", async () => {
+  const c = getSelectedClient();
+  if (!c) return showToast("Selecione um cliente primeiro.");
+  try {
+    await navigator.clipboard.writeText(buildReportText(c));
+    showToast("Parecer copiado para a área de transferência.");
+  } catch {
+    showToast("Não foi possível copiar automaticamente.");
+  }
+});
+
+$("#fLogoFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const existing = $("#editId").value || null;
+  const uploaded = await uploadMarkLogo(file, existing);
+  if (uploaded.logoDataUrl) {
+    $("#fLogoFile").dataset.logoPath = uploaded.logoPath;
+    $("#fLogoFile").dataset.logoDataUrl = uploaded.logoDataUrl;
+    $("#logoPreviewImg").src = uploaded.logoDataUrl;
+    $("#logoPreviewWrap").classList.remove("hidden");
+    showToast("Imagem da marca carregada.");
+  }
+});
+
+$("#btnRemoveLogo").addEventListener("click", () => {
+  $("#fLogoFile").value = "";
+  delete $("#fLogoFile").dataset.logoPath;
+  delete $("#fLogoFile").dataset.logoDataUrl;
+  $("#logoPreviewImg").src = "";
+  $("#logoPreviewWrap").classList.add("hidden");
+});
+
+$("#viabilityForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const editId = $("#editId").value || null;
+  const existingClient = editId ? state.clients.find(x => x.id === editId) : null;
+
+  const clientObj = {
+    ...(existingClient || {}),
+    id: editId,
+    ownerName: $("#fOwnerName").value.trim(),
+    ownerDoc: $("#fOwnerDoc").value.trim(),
+    phone: $("#fPhone").value.trim(),
+    email: $("#fEmail").value.trim(),
+    personType: $("#fPersonType").value,
+    activity: $("#fActivity").value.trim(),
+    brandName: $("#fBrandName").value.trim(),
+    presentation: $("#fPresentation").value,
+    niceClass: $("#fNiceClass").value.trim(),
+    extraClasses: $("#fExtraClasses").value.trim(),
+    spec: $("#fSpec").value.trim(),
+    logoPath: $("#fLogoFile").dataset.logoPath || "",
+    logoDataUrl: $("#fLogoFile").dataset.logoDataUrl || "",
+    searchTerms: $("#fSearchTerms").value.trim(),
+    viabilityStatus: $("#fViabilityStatus").value,
+    similarMarks: $("#fSimilarMarks").value.trim(),
+    legalNotes: $("#fLegalNotes").value.trim(),
+    processNumber: $("#fProcessNumber").value.trim(),
+    stage: $("#fStage").value,
+    feeService: Number($("#fFeeService").value || 0),
+    feeInpi: Number($("#fFeeInpi").value || 0),
+    feeOther: Number($("#fFeeOther").value || 0),
+    paymentTerms: $("#fPaymentTerms").value.trim(),
+    nextDeadline: $("#fNextDeadline").value.trim(),
+    checklist: existingClient?.checklist || defaultChecklistMap()
+  };
+
+  const saved = await saveClient(clientObj);
+  if (saved) {
+    resetForm();
+    renderAll();
+    switchView("clients");
+    showToast("Processo e parecer salvos com sucesso!");
+  }
+});
+
+(async function initAuth() {
+  const authRoot = $("#authRoot");
+  const emailEl = $("#authEmail");
+  const passEl = $("#authPassword");
+  const errEl = $("#authError");
+  const loginBtn = $("#authLoginBtn");
+  const logoutBtn = $("#authLogoutBtn");
+
+  function setLocked(locked) {
+    authRoot.style.display = locked ? "flex" : "none";
+  }
+
+  async function onAuthenticated() {
+    setLocked(false);
+    await loadClients();
+    renderAll();
+  }
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    await onAuthenticated();
+  } else {
+    setLocked(true);
+  }
+
+  sb.auth.onAuthStateChange(async (_event, newSession) => {
+    if (newSession) {
+      await onAuthenticated();
+    } else {
+      state.clients = [];
+      state.selectedId = null;
+      renderAll();
+      setLocked(true);
+    }
+  });
+
+  loginBtn.addEventListener("click", async () => {
+    errEl.textContent = "";
+    const email = (emailEl.value || "").trim();
+    const password = passEl.value || "";
+    if (!email || !password) {
+      errEl.textContent = "Informe e-mail e senha.";
+      return;
+    }
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Entrando...";
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Entrar";
+    if (error) {
+      errEl.textContent = error.message || "Falha no login.";
+    }
+  });
+
+  passEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") loginBtn.click();
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await sb.auth.signOut();
+  });
+})();
+</script>
+</body>
+</html>
