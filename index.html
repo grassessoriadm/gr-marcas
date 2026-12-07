@@ -3,91 +3,80 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GR Marcas — Gestão de Viabilidade e Registro de Marcas</title>
+<title>GR Serviços Extrajudiciais &amp; Registro de Marcas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <style>
   :root {
-    --bg: #f6f4f0;
-    --surface: #ffffff;
-    --surface-2: #fbfaf7;
-    --ink: #1e242b;
-    --muted: #5c6672;
-    --line: #e4dfd5;
-    --primary: #16324f;
-    --primary-ink: #ffffff;
-    --accent: #9a6b2f;
-    --accent-soft: #f5ede0;
+    --bordo: #7d1c2e;
+    --bordo-escuro: #58111e;
+    --bordo-claro: #9c293f;
+    --bordo-suave: #f6eaed;
+    --fundo: #faf7f4;
+    --card: #ffffff;
+    --card-2: #fdfbfa;
+    --texto: #24171a;
+    --muted: #6b565b;
+    --borda: #eadadd;
     --ok: #1b6b43;
-    --ok-soft: #e6f4ec;
+    --ok-bg: #e6f4ec;
     --warn: #8a5300;
-    --warn-soft: #fff3d6;
+    --warn-bg: #fff3d6;
     --bad: #9e2a2b;
-    --bad-soft: #fde8e8;
+    --bad-bg: #fde8e8;
     --radius: 14px;
-    --shadow: 0 8px 24px rgba(22, 50, 79, 0.06);
+    --sombra: 0 8px 24px rgba(125, 28, 46, 0.07);
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
+    background: var(--fundo);
+    color: var(--texto);
     line-height: 1.45;
   }
 
   .app {
     display: grid;
-    grid-template-columns: 265px 1fr;
+    grid-template-columns: 270px 1fr;
     min-height: 100vh;
   }
 
   .sidebar {
-    background: var(--primary);
-    color: #e8eef5;
-    padding: 24px 18px;
+    background: var(--card);
+    border-right: 2px solid var(--bordo);
+    padding: 20px 16px;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
     position: sticky;
     top: 0;
     height: 100vh;
   }
 
-  .brand {
+  .logo-area {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid rgba(255,255,255,0.14);
+    justify-content: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borda);
+    position: relative;
+    min-height: 112px;
   }
 
-  .brand-badge {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, #c99752, #8e5f23);
-    color: #fff;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-    font-size: 16px;
-    letter-spacing: 0.5px;
-    flex-shrink: 0;
+  .logo-svg {
+    width: 190px;
+    height: 106px;
+    display: block;
   }
 
-  .brand h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .brand p {
-    margin: 2px 0 0;
-    font-size: 11.5px;
-    color: #c7d4e2;
+  .logo-png {
+    max-width: 180px;
+    max-height: 98px;
+    object-fit: contain;
+    display: none;
   }
 
   .nav {
@@ -102,7 +91,8 @@
     padding: 10px 12px;
     border-radius: 10px;
     font-size: 13.5px;
-    color: #dbe5f0;
+    font-weight: 600;
+    color: var(--bordo-escuro);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -110,40 +100,39 @@
   }
 
   .nav button:hover {
-    background: rgba(255,255,255,0.08);
-    color: #fff;
+    background: var(--bordo-suave);
+    color: var(--bordo);
   }
 
   .nav button.active {
-    background: #ffffff;
-    color: var(--primary);
-    font-weight: 700;
+    background: var(--bordo);
+    color: #ffffff;
   }
 
   .nav-pill {
     font-size: 11px;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.14);
-    color: inherit;
+    background: var(--bordo-suave);
+    color: var(--bordo);
+    font-weight: 700;
   }
 
   .nav button.active .nav-pill {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
   }
 
   .sidebar-footer {
     margin-top: auto;
     font-size: 11.5px;
-    color: #b8c7d8;
-    border-top: 1px solid rgba(255,255,255,0.14);
-    padding-top: 14px;
-    line-height: 1.5;
+    color: var(--muted);
+    border-top: 1px solid var(--borda);
+    padding-top: 12px;
   }
 
   .main {
-    padding: 26px 32px 56px;
+    padding: 24px 30px 56px;
     max-width: 1280px;
     width: 100%;
     margin: 0 auto;
@@ -155,14 +144,16 @@
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borda);
   }
 
   .topbar h2 {
     margin: 0;
     font-size: 22px;
-    font-weight: 700;
-    color: var(--primary);
+    font-weight: 800;
+    color: var(--bordo);
   }
 
   .topbar p {
@@ -175,16 +166,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    align-items: center;
   }
 
   .btn {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
+    border: 1px solid var(--bordo);
+    background: var(--card);
+    color: var(--bordo);
     padding: 9px 14px;
     border-radius: 10px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -192,23 +184,28 @@
     transition: 0.15s ease;
   }
 
-  .btn:hover { background: var(--surface-2); border-color: #cfc8ba; }
+  .btn:hover { background: var(--bordo-suave); }
+
   .btn-primary {
-    background: var(--primary);
-    color: var(--primary-ink);
-    border-color: var(--primary);
+    background: var(--bordo);
+    color: #ffffff;
+    border-color: var(--bordo);
   }
-  .btn-primary:hover { background: #10263d; }
-  .btn-accent {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
+
+  .btn-primary:hover { background: var(--bordo-escuro); }
+
+  .btn-bordo-soft {
+    background: var(--bordo-suave);
+    color: var(--bordo-escuro);
+    border-color: var(--borda);
   }
+
   .btn-danger {
-    background: var(--bad-soft);
+    background: var(--bad-bg);
     color: var(--bad);
     border-color: #f3c6c6;
   }
+
   .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
   .grid-4 {
@@ -231,29 +228,30 @@
   }
 
   .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-top: 3px solid var(--bordo);
     border-radius: var(--radius);
     padding: 18px 20px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--sombra);
   }
 
   .card h3 {
     margin: 0 0 12px;
     font-size: 15px;
-    color: var(--primary);
+    color: var(--bordo);
   }
 
   .kpi-label {
     font-size: 12px;
     color: var(--muted);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .kpi-value {
     font-size: 26px;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--bordo);
     margin: 6px 0 4px;
   }
 
@@ -271,11 +269,10 @@
     font-weight: 700;
   }
 
-  .b-ok { background: var(--ok-soft); color: var(--ok); }
-  .b-warn { background: var(--warn-soft); color: var(--warn); }
-  .b-bad { background: var(--bad-soft); color: var(--bad); }
-  .b-info { background: #e8eff7; color: var(--primary); }
-  .b-gold { background: var(--accent-soft); color: var(--accent); }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-bad { background: var(--bad-bg); color: var(--bad); }
+  .b-bordo { background: var(--bordo-suave); color: var(--bordo); }
 
   .field {
     display: flex;
@@ -287,14 +284,14 @@
   label {
     font-size: 12px;
     font-weight: 700;
-    color: #36414d;
+    color: var(--bordo-escuro);
   }
 
   input, select, textarea {
     width: 100%;
-    border: 1px solid #d5cfc3;
+    border: 1px solid var(--borda);
     background: #fff;
-    color: var(--ink);
+    color: var(--texto);
     border-radius: 9px;
     padding: 9px 11px;
     font-size: 13px;
@@ -304,13 +301,11 @@
   textarea { min-height: 78px; resize: vertical; }
   input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(22, 50, 79, 0.1);
+    border-color: var(--bordo);
+    box-shadow: 0 0 0 3px rgba(125, 28, 46, 0.14);
   }
 
-  .table-wrap {
-    overflow-x: auto;
-  }
+  .table-wrap { overflow-x: auto; }
 
   table {
     width: 100%;
@@ -321,7 +316,7 @@
   th, td {
     text-align: left;
     padding: 11px 10px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--borda);
     vertical-align: top;
   }
 
@@ -329,13 +324,13 @@
     font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    color: var(--muted);
-    background: var(--surface-2);
+    color: var(--bordo-escuro);
+    background: var(--bordo-suave);
   }
 
   .progress-bar {
     height: 8px;
-    background: #ece7dc;
+    background: var(--bordo-suave);
     border-radius: 999px;
     overflow: hidden;
     margin-top: 6px;
@@ -343,13 +338,13 @@
 
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--primary), var(--accent));
+    background: var(--bordo);
     border-radius: 999px;
   }
 
   .checklist-item {
-    border: 1px solid var(--line);
-    background: var(--surface-2);
+    border: 1px solid var(--borda);
+    background: var(--card-2);
     border-radius: 11px;
     padding: 12px 14px;
     margin-bottom: 10px;
@@ -374,7 +369,7 @@
     width: 17px;
     height: 17px;
     margin-top: 2px;
-    accent-color: var(--primary);
+    accent-color: var(--bordo);
     cursor: pointer;
   }
 
@@ -384,19 +379,12 @@
     margin: 4px 0 8px 27px;
   }
 
-  .checklist-note {
-    margin-left: 27px;
-  }
-
-  .checklist-note input {
-    padding: 6px 9px;
-    font-size: 12px;
-    background: #fff;
-  }
+  .checklist-note { margin-left: 27px; }
+  .checklist-note input { padding: 6px 9px; font-size: 12px; }
 
   .report-box {
     background: #fff;
-    border: 1px solid #d8d1c5;
+    border: 1px solid var(--borda);
     border-radius: 12px;
     padding: 24px;
   }
@@ -404,8 +392,8 @@
   .report-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    border-bottom: 2px solid var(--primary);
+    align-items: center;
+    border-bottom: 2px solid var(--bordo);
     padding-bottom: 14px;
     margin-bottom: 18px;
     gap: 16px;
@@ -422,23 +410,24 @@
     position: fixed;
     right: 22px;
     bottom: 22px;
-    background: var(--primary);
+    background: var(--bordo);
     color: #fff;
     padding: 11px 16px;
     border-radius: 10px;
     font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(88, 17, 30, 0.25);
     z-index: 999;
     opacity: 0;
     transform: translateY(8px);
     transition: 0.2s ease;
+    pointer-events: none;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
 
   @media (max-width: 980px) {
     .app { grid-template-columns: 1fr; }
-    .sidebar { position: static; height: auto; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 2px solid var(--bordo); }
     .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
     .main { padding: 18px 16px 48px; }
   }
@@ -453,31 +442,23 @@
 </style>
 </head>
 <body>
-<div id="authRoot" style="position:fixed;inset:0;background:#16324f;display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;">
-  <div style="background:#fff;border-radius:14px;padding:28px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);">
-    <h2 style="margin:0 0 6px;color:#16324f;font-size:20px;">GR Marcas</h2>
-    <p style="margin:0 0 18px;color:#5c6672;font-size:13px;">Acesso restrito ao sistema de gestão.</p>
-    <div style="margin-bottom:12px;">
-      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">E-mail</label>
-      <input id="authEmail" type="email" placeholder="seu@email.com" style="width:100%;padding:9px 11px;border:1px solid #d5cfc3;border-radius:9px;">
-    </div>
-    <div style="margin-bottom:16px;">
-      <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Senha</label>
-      <input id="authPassword" type="password" placeholder="••••••••" style="width:100%;padding:9px 11px;border:1px solid #d5cfc3;border-radius:9px;">
-    </div>
-    <button id="authLoginBtn" type="button" style="width:100%;padding:10px;border:0;border-radius:9px;background:#16324f;color:#fff;font-weight:700;cursor:pointer;">Entrar</button>
-    <div id="authError" style="color:#9e2a2b;font-size:12px;margin-top:10px;min-height:16px;"></div>
-  </div>
-</div>
-
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-badge">GR</div>
-      <div>
-        <h1>GR Marcas</h1>
-        <p>Viabilidade, INPI e Pós-Registro</p>
-      </div>
+    <div class="logo-area" id="sidebarLogoArea">
+      <img
+        id="sidebarLogoPng"
+        src="./LOGOtransparente.png"
+        alt="GR Serviços Extrajudiciais & Registro de Marcas"
+        class="logo-png"
+        onload="this.style.display='block'; document.getElementById('sidebarLogoSvg').style.display='none';"
+        onerror="this.style.display='none'; document.getElementById('sidebarLogoSvg').style.display='block';"
+      />
+      <svg id="sidebarLogoSvg" class="logo-svg" viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-label="GR Serviços Extrajudiciais & Registro de Marcas">
+        <text x="86" y="74" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="78">G</text>
+        <text x="145" y="72" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="74">R</text>
+        <text x="120" y="102" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" letter-spacing="1">SERVIÇOS EXTRAJUDICIAIS</text>
+        <text x="120" y="119" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" letter-spacing="1">&amp; REGISTRO DE MARCAS</text>
+      </svg>
     </div>
 
     <nav class="nav" id="nav">
@@ -504,9 +485,8 @@
     </nav>
 
     <div class="sidebar-footer">
-      <div><strong>GR Serviços Extrajudiciais & Registro de Marcas</strong></div>
-      <div class="mt-2">Dados sincronizados com segurança na nuvem (Supabase).</div>
-      <button type="button" id="authLogoutBtn" class="btn btn-sm mt-3" style="width:100%;justify-content:center;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.22);">Sair da conta</button>
+      <div><strong style="color:var(--bordo);">GR Serviços Extrajudiciais &amp; Registro de Marcas</strong></div>
+      <div class="mt-2">Atendimento: seg. a sex., 10h às 16h30.</div>
     </div>
   </aside>
 
@@ -519,7 +499,7 @@
       <div class="actions no-print">
         <select id="activeClientSelect" title="Cliente selecionado" style="min-width:230px;"></select>
         <button type="button" class="btn btn-primary" id="btnQuickNew">+ Nova viabilidade</button>
-        <button type="button" class="btn btn-accent" id="btnPrintReport">Imprimir / PDF</button>
+        <button type="button" class="btn btn-bordo-soft" id="btnPrintReport">Imprimir / PDF</button>
       </div>
     </div>
 
@@ -529,7 +509,7 @@
         <div class="card">
           <div class="kpi-label">Processos / Clientes</div>
           <div class="kpi-value" id="kpiTotal">0</div>
-          <div class="kpi-sub" id="kpiViabilitySplit">0 viabilidades • 0 em andamento</div>
+          <div class="kpi-sub" id="kpiViabilitySplit">0 viabilidades • 0 demais fases</div>
         </div>
         <div class="card">
           <div class="kpi-label">Viabilidade Favorável / Moderada</div>
@@ -694,7 +674,7 @@
               <label>Imagem / Logotipo da marca (opcional, para constar no parecer)</label>
               <input type="file" id="fLogoFile" accept="image/*" />
               <div id="logoPreviewWrap" class="mt-2 hidden">
-                <img id="logoPreviewImg" alt="Prévia da marca" style="max-height:72px;border-radius:8px;border:1px solid var(--line);padding:4px;background:#fff;" />
+                <img id="logoPreviewImg" alt="Prévia da marca" style="max-height:72px;border-radius:8px;border:1px solid var(--borda);padding:4px;background:#fff;" />
                 <button type="button" class="btn btn-sm btn-danger mt-2" id="btnRemoveLogo">Remover imagem</button>
               </div>
             </div>
@@ -865,8 +845,16 @@ let state = {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+function getSupabaseClient() {
+  if (typeof sb !== "undefined" && sb) return sb;
+  if (typeof window.sb !== "undefined" && window.sb) return window.sb;
+  if (typeof window.supabaseClient !== "undefined" && window.supabaseClient) return window.supabaseClient;
+  return null;
+}
+
 function showToast(msg) {
   const t = $("#toast");
+  if (!t) return;
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(showToast._timer);
@@ -880,10 +868,10 @@ function formatBRL(val) {
 
 function escapeHTML(str = "") {
   return String(str)
-    .replaceAll("&", "&")
-    .replaceAll("<", "<")
-    .replaceAll(">", ">")
-    .replaceAll('"', """);
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function defaultChecklistMap() {
@@ -940,9 +928,10 @@ function normalizeClientRow(row) {
 }
 
 async function refreshLogoUrlIfNeeded(client) {
-  if (!client || !client.logoPath) return client;
+  const clientSb = getSupabaseClient();
+  if (!clientSb || !client || !client.logoPath) return client;
   try {
-    const { data, error } = await sb.storage
+    const { data, error } = await clientSb.storage
       .from("mark-logos")
       .createSignedUrl(client.logoPath, 60 * 60 * 24);
     if (!error && data?.signedUrl) {
@@ -955,36 +944,48 @@ async function refreshLogoUrlIfNeeded(client) {
 }
 
 async function loadClients() {
-  const { data, error } = await sb
-    .from("clients")
-    .select("*")
-    .order("updated_at", { ascending: false });
+  const clientSb = getSupabaseClient();
+  if (!clientSb) return;
 
-  if (error) {
-    console.error("Erro ao carregar clientes:", error);
-    showToast("Erro ao carregar dados do Supabase.");
-    return;
-  }
+  try {
+    const { data, error } = await clientSb
+      .from("clients")
+      .select("*")
+      .order("updated_at", { ascending: false });
 
-  state.clients = (data || []).map(normalizeClientRow);
+    if (error) {
+      console.error("Erro ao carregar clientes:", error);
+      return;
+    }
 
-  await Promise.all(
-    state.clients
-      .filter(c => c.logoPath)
-      .map(c => refreshLogoUrlIfNeeded(c))
-  );
+    state.clients = (data || []).map(normalizeClientRow);
 
-  if (!state.clients.some(c => c.id === state.selectedId)) {
-    state.selectedId = state.clients[0]?.id || null;
-  }
-  if (state.selectedId) {
-    localStorage.setItem(STORAGE_SELECTED, state.selectedId);
-  } else {
-    localStorage.removeItem(STORAGE_SELECTED);
+    await Promise.all(
+      state.clients
+        .filter(c => c.logoPath)
+        .map(c => refreshLogoUrlIfNeeded(c))
+    );
+
+    if (!state.clients.some(c => c.id === state.selectedId)) {
+      state.selectedId = state.clients[0]?.id || null;
+    }
+    if (state.selectedId) {
+      localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+    } else {
+      localStorage.removeItem(STORAGE_SELECTED);
+    }
+  } catch (err) {
+    console.error("Falha de rede ao carregar clientes:", err);
   }
 }
 
 async function saveClient(clientObj) {
+  const clientSb = getSupabaseClient();
+  if (!clientSb) {
+    showToast("Verifique o ficheiro supabase-config.js.");
+    return null;
+  }
+
   const now = new Date().toISOString();
   const isNew = !clientObj.id;
   const recordId = clientObj.id || ("cl_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
@@ -1037,7 +1038,7 @@ async function saveClient(clientObj) {
     rowPayload.created_at = now;
   }
 
-  const { error } = await sb
+  const { error } = await clientSb
     .from("clients")
     .upsert(rowPayload, { onConflict: "id" });
 
@@ -1054,12 +1055,15 @@ async function saveClient(clientObj) {
 }
 
 async function deleteClient(id) {
+  const clientSb = getSupabaseClient();
+  if (!clientSb) return showToast("Verifique o ficheiro supabase-config.js.");
+
   const target = state.clients.find(c => c.id === id);
   if (target?.logoPath) {
-    await sb.storage.from("mark-logos").remove([target.logoPath]).catch(() => {});
+    await clientSb.storage.from("mark-logos").remove([target.logoPath]).catch(() => {});
   }
 
-  const { error } = await sb
+  const { error } = await clientSb
     .from("clients")
     .delete()
     .eq("id", id);
@@ -1092,8 +1096,8 @@ function getChecklistProgress(client) {
 function stageBadge(stage = "") {
   if (stage.includes("Certificado") || stage.includes("Deferido")) return `<span class="badge b-ok">${escapeHTML(stage)}</span>`;
   if (stage.includes("exigência") || stage.includes("Oposição") || stage.includes("Indeferido")) return `<span class="badge b-bad">${escapeHTML(stage)}</span>`;
-  if (stage.includes("Viabilidade") || stage.includes("Aguardando")) return `<span class="badge b-gold">${escapeHTML(stage)}</span>`;
-  return `<span class="badge b-info">${escapeHTML(stage)}</span>`;
+  if (stage.includes("Viabilidade") || stage.includes("Aguardando")) return `<span class="badge b-bordo">${escapeHTML(stage)}</span>`;
+  return `<span class="badge b-bordo">${escapeHTML(stage)}</span>`;
 }
 
 function viabilityBadge(status = "") {
@@ -1132,6 +1136,7 @@ function switchView(viewName) {
 
 function renderClientSelector() {
   const sel = $("#activeClientSelect");
+  if (!sel) return;
   if (!state.clients.length) {
     sel.innerHTML = `<option value="">Nenhum cliente cadastrado</option>`;
     return;
@@ -1171,7 +1176,7 @@ function renderDashboard() {
   tbody.innerHTML = state.clients.slice(0, 6).map(c => {
     const prog = getChecklistProgress(c);
     return `
-      <tr style="cursor:pointer;" onclick="selectAndOpen('${escapeHTML(c.id)}', 'clients')">
+      <tr style="cursor:pointer;" data-open-client="${escapeHTML(c.id)}">
         <td><strong>${escapeHTML(c.brandName || "—")}</strong><br><span class="small muted">${escapeHTML(c.ownerName || "")}</span></td>
         <td><span class="small">${escapeHTML(c.niceClass || "NCL a definir")}</span><br><span class="small muted">${escapeHTML((c.presentation || "").split(" (")[0])}</span></td>
         <td>${stageBadge(c.stage)}</td>
@@ -1185,7 +1190,7 @@ function renderDashboard() {
 }
 
 function renderClientsTable() {
-  const q = ($("#searchClientInput").value || "").trim().toLowerCase();
+  const q = ($("#searchClientInput")?.value || "").trim().toLowerCase();
   const filtered = state.clients.filter(c => {
     if (!q) return true;
     return [c.brandName, c.ownerName, c.ownerDoc, c.processNumber, c.niceClass, c.stage]
@@ -1209,9 +1214,9 @@ function renderClientsTable() {
         <td>${stageBadge(c.stage)}</td>
         <td><strong>${formatBRL(totalInv)}</strong><br><span class="small muted">Serv: ${formatBRL(c.feeService)}</span></td>
         <td class="no-print" style="white-space:nowrap;">
-          <button type="button" class="btn btn-sm" onclick="selectAndOpen('${escapeHTML(c.id)}', 'clients')">Ver parecer</button>
-          <button type="button" class="btn btn-sm" onclick="editClient('${escapeHTML(c.id)}')">Editar</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="askDeleteClient('${escapeHTML(c.id)}')">Excluir</button>
+          <button type="button" class="btn btn-sm" data-action="report" data-id="${escapeHTML(c.id)}">Ver parecer</button>
+          <button type="button" class="btn btn-sm" data-action="edit" data-id="${escapeHTML(c.id)}">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHTML(c.id)}">Excluir</button>
         </td>
       </tr>
     `;
@@ -1240,6 +1245,7 @@ function buildReportText(c) {
 function renderReport() {
   const c = getSelectedClient();
   const container = $("#reportContainer");
+  if (!container) return;
   if (!c) {
     container.innerHTML = `<p class="muted">Cadastre ou selecione um cliente para visualizar o parecer de viabilidade e proposta.</p>`;
     return;
@@ -1251,11 +1257,19 @@ function renderReport() {
   container.innerHTML = `
     <div class="report-header">
       <div>
-        <div class="badge b-gold">PARECER TÉCNICO E PROPOSTA DE REGISTRO</div>
-        <h2 style="margin:8px 0 4px;color:var(--primary);font-size:20px;">Marca: ${escapeHTML(c.brandName || "—")}</h2>
-        <div class="small muted">GR Serviços Extrajudiciais & Registro de Marcas • Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
+        <div class="badge b-bordo">PARECER TÉCNICO E PROPOSTA DE REGISTRO</div>
+        <h2 style="margin:8px 0 4px;color:var(--bordo);font-size:20px;">Marca: ${escapeHTML(c.brandName || "—")}</h2>
+        <div class="small muted">GR Serviços Extrajudiciais &amp; Registro de Marcas • Emitido em ${new Date().toLocaleDateString("pt-BR")}</div>
       </div>
-      ${c.logoDataUrl ? `<img src="${c.logoDataUrl}" alt="Logotipo da marca" style="max-height:76px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;" />` : ""}
+      <div style="display:flex;align-items:center;gap:12px;">
+        ${c.logoDataUrl ? `<img src="${c.logoDataUrl}" alt="Marca analisada" style="max-height:72px;max-width:130px;object-fit:contain;border:1px solid var(--borda);border-radius:8px;padding:4px;background:#fff;" />` : ""}
+        <svg width="135" height="76" viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg" aria-label="GR">
+          <text x="86" y="74" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="78">G</text>
+          <text x="145" y="72" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="74">R</text>
+          <text x="120" y="102" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" letter-spacing="1">SERVIÇOS EXTRAJUDICIAIS</text>
+          <text x="120" y="119" text-anchor="middle" fill="#7d1c2e" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" letter-spacing="1">&amp; REGISTRO DE MARCAS</text>
+        </svg>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -1277,7 +1291,7 @@ function renderReport() {
       <p class="small"><strong>Especificação de produtos/serviços:</strong> ${escapeHTML(c.spec || "Não especificada.")}</p>
     </div>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+    <hr style="border:0;border-top:1px solid var(--borda);margin:16px 0;" />
 
     <div>
       <p class="small"><strong>Diagnóstico de viabilidade:</strong> ${viabilityBadge(c.viabilityStatus)}</p>
@@ -1286,14 +1300,14 @@ function renderReport() {
       <p class="small"><strong>Parecer técnico e recomendações:</strong><br>${escapeHTML(c.legalNotes || "Sem observações adicionais.").replaceAll("\n", "<br>")}</p>
     </div>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+    <hr style="border:0;border-top:1px solid var(--borda);margin:16px 0;" />
 
     <div class="grid-2">
       <div>
         <p class="small"><strong>Honorários GR Assessoria:</strong> ${formatBRL(c.feeService)}</p>
         <p class="small"><strong>Taxas / Retribuições INPI:</strong> ${formatBRL(c.feeInpi)}</p>
         <p class="small"><strong>Outros custos:</strong> ${formatBRL(c.feeOther)}</p>
-        <p style="font-size:15px;color:var(--primary);margin:6px 0 0;"><strong>Investimento total estimado: ${formatBRL(totalInv)}</strong></p>
+        <p style="font-size:15px;color:var(--bordo);margin:6px 0 0;"><strong>Investimento total estimado: ${formatBRL(totalInv)}</strong></p>
       </div>
       <div>
         <p class="small"><strong>Condições e validade:</strong> ${escapeHTML(c.paymentTerms || "Conforme condições apresentadas ao cliente.")}</p>
@@ -1306,6 +1320,7 @@ function renderReport() {
 function renderChecklist() {
   const c = getSelectedClient();
   const wrap = $("#checklistItems");
+  if (!wrap) return;
   if (!c) {
     $("#checklistClientSubtitle").textContent = "Cadastre ou selecione um cliente para gerenciar o checklist.";
     $("#checklistPercent").textContent = "0%";
@@ -1325,39 +1340,22 @@ function renderChecklist() {
       <div class="checklist-item">
         <div class="checklist-top">
           <div class="checklist-title">
-            <input type="checkbox" ${entry.done ? "checked" : ""} onchange="toggleChecklistItem('${escapeHTML(c.id)}', '${item.id}', this.checked)" />
+            <input type="checkbox" data-check-id="${item.id}" data-client-id="${escapeHTML(c.id)}" ${entry.done ? "checked" : ""} />
             <span>${escapeHTML(item.title)}</span>
           </div>
-          <span class="badge ${entry.done ? "b-ok" : "b-info"}">${entry.done ? "Concluída" : "Pendente"}</span>
+          <span class="badge ${entry.done ? "b-ok" : "b-bordo"}">${entry.done ? "Concluída" : "Pendente"}</span>
         </div>
         <div class="checklist-desc">${escapeHTML(item.desc)}</div>
         <div class="checklist-note">
-          <input type="text" value="${escapeHTML(entry.note || "")}" placeholder="Anotação desta etapa (ex.: data, protocolo, GRU, observação)..." onchange="updateChecklistNote('${escapeHTML(c.id)}', '${item.id}', this.value)" />
+          <input type="text" data-note-id="${item.id}" data-client-id="${escapeHTML(c.id)}" value="${escapeHTML(entry.note || "")}" placeholder="Anotação desta etapa (ex.: data, protocolo, GRU, observação)..." />
         </div>
       </div>
     `;
   }).join("");
 }
 
-async function toggleChecklistItem(clientId, itemId, done) {
-  const c = state.clients.find(x => x.id === clientId);
-  if (!c) return;
-  c.checklist[itemId] = { ...(c.checklist[itemId] || { note: "" }), done };
-  await saveClient(c);
-  renderAll();
-  showToast(done ? "Etapa marcada como concluída." : "Etapa marcada como pendente.");
-}
-
-async function updateChecklistNote(clientId, itemId, note) {
-  const c = state.clients.find(x => x.id === clientId);
-  if (!c) return;
-  c.checklist[itemId] = { ...(c.checklist[itemId] || { done: false }), note };
-  await saveClient(c);
-  showToast("Anotação salva.");
-}
-
 function resetForm() {
-  $("#viabilityForm").reset();
+  $("#viabilityForm")?.reset();
   $("#editId").value = "";
   $("#fFeeService").value = "0";
   $("#fFeeInpi").value = "0";
@@ -1409,11 +1407,17 @@ function editClient(id) {
 }
 
 async function uploadMarkLogo(file, clientIdHint) {
+  const clientSb = getSupabaseClient();
+  if (!clientSb) {
+    showToast("Verifique o ficheiro supabase-config.js.");
+    return { logoPath: "", logoDataUrl: "" };
+  }
+
   const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
   const safeId = clientIdHint || ("tmp_" + Date.now());
   const path = `${safeId}/${Date.now()}.${ext}`;
 
-  const { error: upErr } = await sb.storage
+  const { error: upErr } = await clientSb.storage
     .from("mark-logos")
     .upload(path, file, { upsert: true, contentType: file.type || "image/png" });
 
@@ -1423,30 +1427,15 @@ async function uploadMarkLogo(file, clientIdHint) {
     return { logoPath: "", logoDataUrl: "" };
   }
 
-  const { data: signed, error: signErr } = await sb.storage
+  const { data: signed, error: signErr } = await clientSb.storage
     .from("mark-logos")
     .createSignedUrl(path, 60 * 60 * 24);
 
   if (signErr) {
-    console.error("Erro ao gerar URL assinada:", signErr);
     return { logoPath: path, logoDataUrl: "" };
   }
 
   return { logoPath: path, logoDataUrl: signed?.signedUrl || "" };
-}
-
-function selectAndOpen(id, view) {
-  state.selectedId = id;
-  localStorage.setItem(STORAGE_SELECTED, id);
-  switchView(view);
-}
-
-function askDeleteClient(id) {
-  const c = state.clients.find(x => x.id === id);
-  if (!c) return;
-  if (confirm(`Deseja realmente excluir o registro da marca "${c.brandName || c.ownerName}"?`)) {
-    deleteClient(id);
-  }
 }
 
 function renderAll() {
@@ -1457,33 +1446,88 @@ function renderAll() {
   renderChecklist();
 }
 
-$("#nav").addEventListener("click", (e) => {
+$("#nav")?.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-view]");
   if (btn) switchView(btn.dataset.view);
 });
 
-$("#activeClientSelect").addEventListener("change", (e) => {
+$("#dashboardTableBody")?.addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-open-client]");
+  if (!tr) return;
+  state.selectedId = tr.dataset.openClient;
+  localStorage.setItem(STORAGE_SELECTED, state.selectedId);
+  switchView("clients");
+});
+
+$("#clientsTableBody")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
+  if (action === "report") {
+    state.selectedId = id;
+    localStorage.setItem(STORAGE_SELECTED, id);
+    switchView("clients");
+  } else if (action === "edit") {
+    editClient(id);
+  } else if (action === "delete") {
+    const c = state.clients.find(x => x.id === id);
+    if (c && confirm(`Deseja realmente excluir o registro da marca "${c.brandName || c.ownerName}"?`)) {
+      deleteClient(id);
+    }
+  }
+});
+
+$("#checklistItems")?.addEventListener("change", async (e) => {
+  const chk = e.target.closest("input[type='checkbox'][data-check-id]");
+  if (chk) {
+    const c = state.clients.find(x => x.id === chk.dataset.clientId);
+    if (!c) return;
+    c.checklist[chk.dataset.checkId] = {
+      ...(c.checklist[chk.dataset.checkId] || { note: "" }),
+      done: chk.checked
+    };
+    await saveClient(c);
+    renderAll();
+    showToast(chk.checked ? "Etapa marcada como concluída." : "Etapa marcada como pendente.");
+    return;
+  }
+
+  const noteInput = e.target.closest("input[data-note-id]");
+  if (noteInput) {
+    const c = state.clients.find(x => x.id === noteInput.dataset.clientId);
+    if (!c) return;
+    c.checklist[noteInput.dataset.noteId] = {
+      ...(c.checklist[noteInput.dataset.noteId] || { done: false }),
+      note: noteInput.value
+    };
+    await saveClient(c);
+    showToast("Anotação salva.");
+  }
+});
+
+$("#activeClientSelect")?.addEventListener("change", (e) => {
   state.selectedId = e.target.value || null;
   if (state.selectedId) localStorage.setItem(STORAGE_SELECTED, state.selectedId);
   renderAll();
 });
 
-$("#searchClientInput").addEventListener("input", renderClientsTable);
+$("#searchClientInput")?.addEventListener("input", renderClientsTable);
 
-$("#btnQuickNew").addEventListener("click", () => {
+$("#btnQuickNew")?.addEventListener("click", () => {
   resetForm();
   switchView("new-viability");
 });
 
-$("#btnCancelEdit").addEventListener("click", () => {
+$("#btnCancelEdit")?.addEventListener("click", () => {
   resetForm();
   switchView("clients");
 });
 
-$("#btnPrintReport").addEventListener("click", () => window.print());
-$("#btnPrintReport2").addEventListener("click", () => window.print());
+$("#btnPrintReport")?.addEventListener("click", () => window.print());
+$("#btnPrintReport2")?.addEventListener("click", () => window.print());
 
-$("#btnCopyReport").addEventListener("click", async () => {
+$("#btnCopyReport")?.addEventListener("click", async () => {
   const c = getSelectedClient();
   if (!c) return showToast("Selecione um cliente primeiro.");
   try {
@@ -1494,7 +1538,7 @@ $("#btnCopyReport").addEventListener("click", async () => {
   }
 });
 
-$("#fLogoFile").addEventListener("change", async (e) => {
+$("#fLogoFile")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   const existing = $("#editId").value || null;
@@ -1508,7 +1552,7 @@ $("#fLogoFile").addEventListener("change", async (e) => {
   }
 });
 
-$("#btnRemoveLogo").addEventListener("click", () => {
+$("#btnRemoveLogo")?.addEventListener("click", () => {
   $("#fLogoFile").value = "";
   delete $("#fLogoFile").dataset.logoPath;
   delete $("#fLogoFile").dataset.logoDataUrl;
@@ -1516,7 +1560,7 @@ $("#btnRemoveLogo").addEventListener("click", () => {
   $("#logoPreviewWrap").classList.add("hidden");
 });
 
-$("#viabilityForm").addEventListener("submit", async (e) => {
+$("#viabilityForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const editId = $("#editId").value || null;
   const existingClient = editId ? state.clients.find(x => x.id === editId) : null;
@@ -1560,68 +1604,8 @@ $("#viabilityForm").addEventListener("submit", async (e) => {
   }
 });
 
-(async function initAuth() {
-  const authRoot = $("#authRoot");
-  const emailEl = $("#authEmail");
-  const passEl = $("#authPassword");
-  const errEl = $("#authError");
-  const loginBtn = $("#authLoginBtn");
-  const logoutBtn = $("#authLogoutBtn");
-
-  function setLocked(locked) {
-    authRoot.style.display = locked ? "flex" : "none";
-  }
-
-  async function onAuthenticated() {
-    setLocked(false);
-    await loadClients();
-    renderAll();
-  }
-
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) {
-    await onAuthenticated();
-  } else {
-    setLocked(true);
-  }
-
-  sb.auth.onAuthStateChange(async (_event, newSession) => {
-    if (newSession) {
-      await onAuthenticated();
-    } else {
-      state.clients = [];
-      state.selectedId = null;
-      renderAll();
-      setLocked(true);
-    }
-  });
-
-  loginBtn.addEventListener("click", async () => {
-    errEl.textContent = "";
-    const email = (emailEl.value || "").trim();
-    const password = passEl.value || "";
-    if (!email || !password) {
-      errEl.textContent = "Informe e-mail e senha.";
-      return;
-    }
-    loginBtn.disabled = true;
-    loginBtn.textContent = "Entrando...";
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    loginBtn.disabled = false;
-    loginBtn.textContent = "Entrar";
-    if (error) {
-      errEl.textContent = error.message || "Falha no login.";
-    }
-  });
-
-  passEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") loginBtn.click();
-  });
-
-  logoutBtn.addEventListener("click", async () => {
-    await sb.auth.signOut();
-  });
-})();
+renderAll();
+loadClients().then(() => renderAll());
 </script>
 </body>
 </html>
